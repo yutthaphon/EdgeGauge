@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EdgeGauge — Zero-Admin Floating Multi-Widget Monitor &amp; Auto Fullscreen HUD for Windows 10/11</title>
+    <meta
+      name="description"
+      content="Open-source (MIT) Zero-Admin floating multi-widget system monitor and auto-switching fullscreen game HUD for Windows 10/11. 32 hardware widgets, Dual-Rail 4-edge magnetic snapping, signed PawnIO IntelMSR/RAPL, and zero-injection ETW DxgKrnl FPS/1% Low in a 2.34 MB installer."
+    />
+    <meta property="og:title" content="EdgeGauge — Zero-Admin Floating Multi-Widget Monitor & Auto Fullscreen HUD" />
+    <meta
+      property="og:description"
+      content="32 modular hardware widgets, 30 px Micro Orbs / 22 px Game Chips, Dual-Rail snapping, Desktop ↔ Fullscreen auto-switching, signed PawnIO MSR/RAPL, and ETW FPS in ~28 MB RAM."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://yutthaphon.github.io/EdgeGauge/" />
+    <meta property="og:image" content="https://yutthaphon.github.io/EdgeGauge/mockups/01-floating-widget.png" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- N1b Sticky Command Bar -->
+    <header class="cmd-bar">
+      <div class="cmd-inner">
+        <a class="brand" href="#top">
+          <img src="favicon.svg" alt="" />
+          <span>EdgeGauge</span>
+          <span class="ver-badge">v0.4.5</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#showcase" data-en="UI Tour" data-th="ตัวอย่างจอ">UI Tour</a>
+          <a href="#widgets" data-en="32 Widgets" data-th="วิดเจ็ต 32 ตัว">32 Widgets</a>
+          <a href="#features" data-en="Architecture" data-th="ความสามารถ">Architecture</a>
+          <a href="#compare" data-en="Compare" data-th="เปรียบเทียบ">Compare</a>
+          <a href="#download" data-en="Download" data-th="ดาวน์โหลด">Download</a>
+        </nav>
+
+        <div class="nav-actions">
+          <button id="lang-toggle-btn" type="button" class="btn lang-toggle" aria-label="Switch Language">
+            EN
+          </button>
+          <a
+            class="btn btn-sm nav-gh"
+            href="https://github.com/yutthaphon/EdgeGauge"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            GitHub
+          </a>
+          <a
+            class="btn btn-primary btn-sm"
+            href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe"
+            data-en="⬇ v0.4.5"
+            data-th="⬇ v0.4.5"
+          >
+            ⬇ v0.4.5
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Workbench Hero -->
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="tags">
+              <span class="tag tag-cyan">Windows 10 / 11 x64</span>
+              <span class="tag tag-emerald">MIT Open Source</span>
+              <span class="tag tag-violet">Rust · Tauri v2</span>
+            </div>
+
+            <h1 class="hero-title">
+              <span data-en="Tiny floating telemetry built for" data-th="วิดเจ็ตมอนิเตอร์ระบบขนาดจิ๋วสำหรับ">Tiny floating telemetry built for</span>
+              <span class="accent" data-en="every screen edge." data-th="ทุกขอบจอ Windows">every screen edge.</span>
+            </h1>
+
+            <p
+              class="hero-lead"
+              data-en="EdgeGauge docks 30 px Micro Orbs, 22 px Game Chips, or Liquid Mini gauges along any monitor edge across Dual Rails (A &amp; B) — running strictly Zero-Admin with automatic Desktop ↔ Fullscreen switching, signed PawnIO MSR/RAPL, and zero-injection ETW FPS."
+              data-th="EdgeGauge ปักหมุด Micro Orb 30 px, แคปซูล Game Chip 22 px หรือ Liquid Mini เกาะขอบจอได้ทั้ง 4 ด้านแยก 2 ราง (A &amp; B) รันหลักแบบ Zero-Admin สลับโปรไฟล์ Desktop ↔ Fullscreen อัตโนมัติ พร้อม PawnIO MSR/RAPL และ ETW FPS แบบไม่ฉีด DLL"
+            >
+              EdgeGauge docks 30 px Micro Orbs, 22 px Game Chips, or Liquid Mini gauges along any monitor edge across Dual Rails (A &amp; B) — running strictly Zero-Admin with automatic Desktop ↔ Fullscreen switching, signed PawnIO MSR/RAPL, and zero-injection ETW FPS.
+            </p>
+
+            <div class="hero-ctas">
+              <a
+                class="btn btn-primary"
+                href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe"
+                data-en="⬇ Setup v0.4.5 (2.34 MB)"
+                data-th="⬇ ติดตั้ง v0.4.5 (2.34 MB)"
+              >
+                ⬇ Setup v0.4.5 (2.34 MB)
+              </a>
+              <a
+                class="btn btn-cyan"
+                href="https://github.com/yutthaphon/EdgeGauge"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-en="GitHub Source ↗"
+                data-th="ซอร์สโค้ด ↗"
+              >
+                GitHub Source ↗
+              </a>
+              <a
+                class="btn"
+                href="mockups/interactive-preview.html"
+                data-en="Interactive Mockup"
+                data-th="ลองต้นแบบโต้ตอบ"
+              >
+                Interactive Mockup
+              </a>
+            </div>
+
+            <div class="hero-meta">
+              <span data-en="✓ Zero-Admin Core UI" data-th="✓ หน้าจอหลักไร้สิทธิ์ Admin">✓ Zero-Admin Core UI</span>
+              <span data-en="✓ No WinRing0.sys" data-th="✓ ไม่ใช้ WinRing0.sys">✓ No WinRing0.sys</span>
+              <span data-en="✓ Ctrl+Alt+G Ghost Mode" data-th="✓ Ctrl+Alt+G โหมดคลิกทะลุ">✓ Ctrl+Alt+G Ghost Mode</span>
+            </div>
+          </div>
+
+          <!-- Live Interactive HUD Mode Workbench -->
+          <div class="workbench" aria-label="EdgeGauge Live HUD Mode Simulator">
+            <div class="wb-controls">
+              <div class="wb-mode-group">
+                <button id="wb-desktop-btn" type="button" class="wb-btn" aria-pressed="true" data-en="Desktop Profile" data-th="โปรไฟล์ Desktop">Desktop Profile</button>
+                <button id="wb-fs-btn" type="button" class="wb-btn" aria-pressed="false" data-en="Fullscreen Game" data-th="เกมเต็มจอ">Fullscreen Game</button>
+              </div>
+              <button id="wb-alert-btn" type="button" class="wb-btn wb-btn-alert" aria-pressed="false" data-en="Test 86°C Alert" data-th="ทดสอบเตือน 86°C">Test 86°C Alert</button>
+            </div>
+
+            <div class="wb-stage" id="wb-stage">
+              <div class="wb-stage-meta">
+                <span class="tag tag-emerald" id="wb-badge">Desktop (Auto)</span>
+                <span id="wb-summary">Right Rail · Micro Orb 30 px · Opacity 88%</span>
+              </div>
+
+              <div class="wb-canvas">
+                <div class="wb-readout">
+                  <div class="wb-readout-head">
+                    <span class="wb-readout-title" id="wb-profile-title">Active Profile Parameters</span>
+                    <span class="mono" id="wb-ghost-pill">Ghost: OFF</span>
+                  </div>
+                  <div class="wb-spec-rows">
+                    <div class="wb-spec-row"><span class="wb-spec-k" data-en="Style" data-th="สไตล์">Style</span><span class="wb-spec-v" id="wb-style">Micro Orb</span></div>
+                    <div class="wb-spec-row"><span class="wb-spec-k" data-en="Scale" data-th="ขนาด">Scale</span><span class="wb-spec-v" id="wb-size">30 px</span></div>
+                    <div class="wb-spec-row"><span class="wb-spec-k" data-en="Dock Edge" data-th="ขอบจอ">Dock Edge</span><span class="wb-spec-v" id="wb-edge">Right Rail</span></div>
+                    <div class="wb-spec-row"><span class="wb-spec-k" data-en="Opacity" data-th="ความโปร่งแสง">Opacity</span><span class="wb-spec-v" id="wb-opacity">88%</span></div>
+                    <div class="wb-spec-row"><span class="wb-spec-k" data-en="Poll Rate" data-th="รอบอ่านค่า">Poll Rate</span><span class="wb-spec-v" id="wb-poll">1000 ms</span></div>
+                    <div class="wb-spec-row"><span class="wb-spec-k" data-en="Alert Rule" data-th="แจ้งเตือน">Alert Rule</span><span class="wb-spec-v" id="wb-alert-state">Normal</span></div>
+                  </div>
+                </div>
+
+                <div class="sim-rail" id="sim-rail" aria-label="Simulated Floating Rail">
+                  <div class="sim-handle" aria-hidden="true"></div>
+                  <div class="sim-orb"><strong>21%</strong><span>CPU</span></div>
+                  <div class="sim-orb tone-amber" id="sim-rtx"><strong id="sim-rtx-val">50°</strong><span>RTX</span></div>
+                  <div class="sim-orb tone-violet"><strong>8%</strong><span>iGPU</span></div>
+                  <div class="sim-orb tone-cyan"><strong>49%</strong><span>RAM</span></div>
+                  <div class="sim-orb"><strong>144</strong><span>FPS</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="wb-footer">
+              <span data-en="Illustrative preview of auto-switching profile behavior" data-th="ภาพจำลองการทำงานจริงของการสลับโปรไฟล์อัตโนมัติ">Illustrative preview of auto-switching profile behavior</span>
+              <a href="mockups/interactive-preview.html" data-en="Open full simulator ↗" data-th="เปิดหน้าจำลองเต็ม ↗">Open full simulator ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Honest Measured Engineering Proof Strip -->
+      <section class="metrics-strip" aria-label="Measured Engineering Specifications">
+        <div class="container metrics-grid">
+          <div class="metric-cell">
+            <span class="metric-val">2.34 MB</span>
+            <span class="metric-label" data-en="Per-user NSIS setup installer (UI + Helper)" data-th="ขนาดตัวติดตั้ง NSIS Per-User (UI + Helper)">Per-user NSIS setup installer (UI + Helper)</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-val">21.8 MB</span>
+            <span class="metric-label" data-en="UI working set after 6.84h continuous soak test" data-th="RAM หน้าจอหลักหลังรันต่อเนื่อง 6.84 ชม.">UI working set after 6.84h continuous soak test</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-val">6.1 MB</span>
+            <span class="metric-label" data-en="Optional Tier 2 helper WS (92 handles, 2 threads)" data-th="RAM ตัวช่วย Tier 2 (92 handles, 2 threads)">Optional Tier 2 helper WS (92 handles, 2 threads)</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-val">32</span>
+            <span class="metric-label" data-en="Independent hardware &amp; utility widgets" data-th="วิดเจ็ตฮาร์ดแวร์และยูทิลิตีแยกอิสระ">Independent hardware &amp; utility widgets</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-val">18 / 18</span>
+            <span class="metric-label" data-en="Rust workspace tests passing (0 Clippy warnings)" data-th="Unit Tests ผ่านครบ (0 Clippy warnings)">Rust workspace tests passing (0 Clippy warnings)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive 3-Surface UI Tour -->
+      <section class="section" id="showcase">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker" data-en="Interface Tour" data-th="ตัวอย่างหน้าจอ">Interface Tour</div>
+              <h2 class="section-title" data-en="Three tightly synced Windows surfaces" data-th="หน้าจอหลักทั้ง 3 ส่วนที่ Sync ตรงกันตลอดเวลา">Three tightly synced Windows surfaces</h2>
+            </div>
+            <p
+              class="section-desc"
+              data-en="Inspect the ultra-compact Floating Rails, synchronized Full Telemetry Flyout, and Dual-Profile Control Center. Use arrow keys or click tabs to switch views."
+              data-th="สลับดูแถบ Floating Rail ขนาดจิ๋ว, แผง Full Flyout ที่ Sync ตรงกัน และหน้า Control Center แยกตั้งค่า 2 โปรไฟล์ได้อย่างอิสระ"
+            >
+              Inspect the ultra-compact Floating Rails, synchronized Full Telemetry Flyout, and Dual-Profile Control Center. Use arrow keys or click tabs to switch views.
+            </p>
+          </div>
+
+          <div class="tab-strip" role="tablist" aria-label="EdgeGauge UI Surfaces">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tour="rail" data-en="Floating Rails (30 / 22 px)" data-th="Floating Rails (30 / 22 px)">Floating Rails (30 / 22 px)</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tour="flyout" data-en="Full Telemetry Flyout" data-th="แผงข้อมูลเต็ม Flyout">Full Telemetry Flyout</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tour="settings" data-en="Control Center" data-th="หน้าตั้งค่า Control Center">Control Center</button>
+          </div>
+
+          <div class="tour-diptych">
+            <figure class="studio-figure">
+              <img id="tour-img" src="mockups/01-floating-widget.png" alt="EdgeGauge Floating Multi-Widget Micro-Orb & Game-Chip Rail" />
+              <figcaption>
+                <span id="tour-caption">Floating Multi-Widget Micro-Orb &amp; Game-Chip Rails</span>
+                <span id="tour-dim">Design Preview · Dual-Rail A/B</span>
+              </figcaption>
+            </figure>
+
+            <aside class="tour-notes">
+              <h3 id="tour-title">Ultra-Compact Micro-Orbs &amp; Game Chips</h3>
+              <p id="tour-desc"></p>
+              <ul class="spec-list" id="tour-bullets"></ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive 32-Widget Catalog Explorer -->
+      <section class="section" id="widgets">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker" data-en="Modular Catalog" data-th="รายการวิดเจ็ตครบชุด">Modular Catalog</div>
+              <h2 class="section-title" data-en="Explore all 32 hardware &amp; utility widgets" data-th="สำรวจวิดเจ็ตทั้งหมด 32 ตัว">Explore all 32 hardware &amp; utility widgets</h2>
+            </div>
+            <p
+              class="section-desc"
+              data-en="Pin any subset to Rail A or Rail B independently. Tier 1 widgets run Zero-Admin out of the box; Tier 2 adds signed PawnIO CPU MSR/RAPL and zero-injection ETW FPS."
+              data-th="เลือกเปิด/ปิดและแยกส่งไป Rail A หรือ Rail B ได้อิสระ วิดเจ็ต Tier 1 ทำงานแบบไร้ Admin ทันที ส่วน Tier 2 เพิ่ม PawnIO MSR/RAPL และ ETW FPS แบบไม่ฉีด DLL"
+            >
+              Pin any subset to Rail A or Rail B independently. Tier 1 widgets run Zero-Admin out of the box; Tier 2 adds signed PawnIO CPU MSR/RAPL and zero-injection ETW FPS.
+            </p>
+          </div>
+
+          <div class="tab-strip" role="group" aria-label="Filter widgets by category">
+            <button type="button" class="tab-btn" aria-pressed="true" data-cat="all" data-en="All 32" data-th="ทั้งหมด 32">All 32</button>
+            <button type="button" class="tab-btn" aria-pressed="false" data-cat="compute" data-en="Compute &amp; GPUs (10)" data-th="CPU &amp; การ์ดจอ (10)">Compute &amp; GPUs (10)</button>
+            <button type="button" class="tab-btn" aria-pressed="false" data-cat="memory" data-en="Memory &amp; Drives (6)" data-th="RAM &amp; ไดรฟ์ (6)">Memory &amp; Drives (6)</button>
+            <button type="button" class="tab-btn" aria-pressed="false" data-cat="network" data-en="Network (6)" data-th="เครือข่าย (6)">Network (6)</button>
+            <button type="button" class="tab-btn" aria-pressed="false" data-cat="gaming" data-en="Gaming &amp; Battery (6)" data-th="เกม &amp; แบตเตอรี่ (6)">Gaming &amp; Battery (6)</button>
+            <button type="button" class="tab-btn" aria-pressed="false" data-cat="util" data-en="Utilities (4)" data-th="เครื่องมือเสริม (4)">Utilities (4)</button>
+          </div>
+
+          <div class="widget-grid" id="widget-grid"></div>
+        </div>
+      </section>
+
+      <!-- Engineering Capabilities & Split-Privilege Architecture -->
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker" data-en="Split-Privilege Engineering" data-th="สถาปัตยกรรมแยกสิทธิ์">Split-Privilege Engineering</div>
+              <h2 class="section-title" data-en="Zero-Admin core, hardened optional sensors" data-th="หน้าจอหลักไร้ Admin คู่กับเซนเซอร์เสริมที่ปลอดภัย">Zero-Admin core, hardened optional sensors</h2>
+            </div>
+            <p
+              class="section-desc"
+              data-en="No UAC prompts at login, no vulnerable WinRing0.sys driver, no DLL injection into games, and strict WebView2 Content Security Policy."
+              data-th="ไม่เด้ง UAC ตอนเปิดเครื่อง ไม่ใช้ไดรเวอร์ WinRing0.sys ที่มีช่องโหว่ ไม่ฉีด DLL เข้าเกม และเปิดใช้ WebView2 CSP อย่างเข้มงวด"
+            >
+              No UAC prompts at login, no vulnerable WinRing0.sys driver, no DLL injection into games, and strict WebView2 Content Security Policy.
+            </p>
+          </div>
+
+          <div class="pillars-grid">
+            <article class="pillar-card span-2">
+              <span class="pillar-num">01 · DUAL-RAIL MAGNETIC DRAG</span>
+              <h3 data-en="Global Win32 Cursor Dragging Across 4 Monitor Edges" data-th="ลากดูดขอบจอ 4 ด้านระดับ Win32 ไม่แย่งโฟกัส">Global Win32 Cursor Dragging Across 4 Monitor Edges</h3>
+              <p
+                data-en="EdgeGauge tracks GetCursorPos() and VK_LBUTTON directly in Rust from pointerdown, moving rails with SWP_NOACTIVATE so fast pointer sweeps snap reliably to Left, Right, Top, or Bottom edges without stealing focus from games."
+                data-th="ติดตามตำแหน่งเมาส์ GetCursorPos() และ VK_LBUTTON ใน Rust ตั้งแต่จังหวะกดคลิก เลื่อนหน้าต่างด้วย SWP_NOACTIVATE จึงลากเร็วแค่ไหนก็ดูดติดขอบ ซ้าย/ขวา/บน/ล่าง แม่นยำและไม่แย่งโฟกัสจากเกม"
+              >
+                EdgeGauge tracks GetCursorPos() and VK_LBUTTON directly in Rust from pointerdown, moving rails with SWP_NOACTIVATE so fast pointer sweeps snap reliably to Left, Right, Top, or Bottom edges without stealing focus from games.
+              </p>
+              <div class="pillar-chips">
+                <span class="chip">Rail A + Rail B</span>
+                <span class="chip">SWP_NOACTIVATE</span>
+                <span class="chip">Multi-Monitor</span>
+              </div>
+            </article>
+
+            <article class="pillar-card">
+              <span class="pillar-num">02 · FULLSCREEN ENGINE</span>
+              <h3 data-en="Auto-Switch &amp; Per-App Rules" data-th="สลับอัตโนมัติ &amp; กฎรายแอป">Auto-Switch &amp; Per-App Rules</h3>
+              <p
+                data-en="Detects D3D exclusive and borderless fullscreen via SHQueryUserNotificationState + rcMonitor with debounce, own_pid focus guard, and Hide All / Force Fullscreen / Force Desktop rules."
+                data-th="ตรวจจับทั้ง D3D และ Borderless Fullscreen พร้อม debounce, own_pid focus guard และตัวสร้างกฎแยกตามไฟล์ .exe"
+              >
+                Detects D3D exclusive and borderless fullscreen via SHQueryUserNotificationState + rcMonitor with debounce, own_pid focus guard, and Hide All / Force Fullscreen / Force Desktop rules.
+              </p>
+              <div class="pillar-chips">
+                <span class="chip">Borderless Safe</span>
+                <span class="chip">Per-App .exe</span>
+              </div>
+            </article>
+
+            <article class="pillar-card">
+              <span class="pillar-num">03 · MULTI-GPU MATCHER</span>
+              <h3 data-en="Normalized DXGI ↔ NVML Pairing" data-th="จับคู่หลายการ์ดจอ NVIDIA แม่นยำ">Normalized DXGI ↔ NVML Pairing</h3>
+              <p
+                data-en="Pairs single, mixed (dGPU + iGPU), or identical multi-NVIDIA rigs using normalized names, model token overlap, and adapter ordinal fallback — zero hardcoded GPU models."
+                data-th="รองรับเครื่องที่มีการ์ดจอแยก+ออนบอร์ด หรือ NVIDIA หลายใบรุ่นเดียวกัน ด้วยการเทียบชื่อ normalize + token overlap + ordinal fallback"
+              >
+                Pairs single, mixed (dGPU + iGPU), or identical multi-NVIDIA rigs using normalized names, model token overlap, and adapter ordinal fallback — zero hardcoded GPU models.
+              </p>
+              <div class="pillar-chips">
+                <span class="chip">nvml-wrapper</span>
+                <span class="chip">DXGI / PDH</span>
+              </div>
+            </article>
+
+            <article class="pillar-card">
+              <span class="pillar-num">04 · PAWNIO + ETW FPS</span>
+              <h3 data-en="Signed MSR/RAPL &amp; 1% Low FPS" data-th="PawnIO เซ็นรับรอง &amp; ETW 1% Low">Signed MSR/RAPL &amp; 1% Low FPS</h3>
+              <p
+                data-en="Loads external or embedded LGPL-2.1 IntelMSR.bin via PawnIOLib.dll for package temps &amp; RAPL Watts, while ETW DxgKrnl filters duplicate (&lt;1 ms) and burst (&gt;350 ms) presents for clean P99 frametimes."
+                data-th="รองรับโมดูล IntelMSR.bin ภายนอกและในตัวผ่าน PawnIOLib.dll พร้อม ETW DxgKrnl กรอง event ซ้ำ (&lt;1 ms) และ burst (&gt;350 ms)"
+              >
+                Loads external or embedded LGPL-2.1 IntelMSR.bin via PawnIOLib.dll for package temps &amp; RAPL Watts, while ETW DxgKrnl filters duplicate (&lt;1 ms) and burst (&gt;350 ms) presents for clean P99 frametimes.
+              </p>
+              <div class="pillar-chips">
+                <span class="chip">Anti-Cheat Safe</span>
+                <span class="chip">LGPL-2.1 Module</span>
+              </div>
+            </article>
+
+            <article class="pillar-card">
+              <span class="pillar-num">05 · ZERO-FLICKER UI</span>
+              <h3 data-en="Incremental DOM &amp; Ghost Mode" data-th="อัปเดต DOM ไม่กระพริบ &amp; Ghost">Incremental DOM &amp; Ghost Mode</h3>
+              <p
+                data-en="Patches only changed values, SVG ring offsets, and sparklines so every control responds on the first click. Ctrl+Alt+G toggles click-through globally; holding Alt restores hover interaction."
+                data-th="อัปเดตเฉพาะตัวเลขและกราฟที่เปลี่ยนจริง กดปุ่มติดในคลิกเดียว พร้อม Ctrl+Alt+G คลิกทะลุและกด Alt ค้างเพื่อโต้ตอบชั่วคราว"
+              >
+                Patches only changed values, SVG ring offsets, and sparklines so every control responds on the first click. Ctrl+Alt+G toggles click-through globally; holding Alt restores hover interaction.
+              </p>
+              <div class="pillar-chips">
+                <span class="chip">1-Click UI</span>
+                <span class="chip">RegisterHotKey</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="arch-grid" style="margin-top: 28px;">
+            <div class="arch-diagram">
+              <svg viewBox="0 0 640 310" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="EdgeGauge Split-Privilege Architecture">
+                <rect x="20" y="14" width="600" height="58" rx="10" class="arch-box-ui"/>
+                <text x="320" y="38" text-anchor="middle" class="arch-t-main">Tauri v2 + WebView2 Windows (Strict CSP)</text>
+                <text x="320" y="57" text-anchor="middle" class="arch-t-mono">rail (A) · rail_b (B) · flyout · settings (5 tabs)</text>
+
+                <line x1="320" y1="72" x2="320" y2="98" class="arch-line-em"/>
+
+                <rect x="20" y="98" width="380" height="66" rx="10" class="arch-box-main"/>
+                <text x="210" y="122" text-anchor="middle" class="arch-t-em">edgegauge.exe (Zero-Admin · 21.8 MB WS)</text>
+                <text x="210" y="142" text-anchor="middle" class="arch-t-sub">Win32 Drag · Fullscreen Debounce · RegisterHotKey · Smart Alerts</text>
+
+                <line x1="400" y1="131" x2="438" y2="131" class="arch-line"/>
+                <rect x="438" y="98" width="182" height="66" rx="10" class="arch-box-cfg"/>
+                <text x="529" y="122" text-anchor="middle" class="arch-t-vi">config.json</text>
+                <text x="529" y="142" text-anchor="middle" class="arch-t-sub">%LOCALAPPDATA%\EdgeGauge</text>
+
+                <line x1="160" y1="164" x2="160" y2="206" class="arch-line"/>
+                <line x1="330" y1="164" x2="330" y2="206" class="arch-line-am"/>
+
+                <rect x="20" y="206" width="260" height="84" rx="10" class="arch-box-t1"/>
+                <text x="150" y="232" text-anchor="middle" class="arch-t-mono">Tier 1 Zero-Admin Collectors</text>
+                <text x="150" y="252" text-anchor="middle" class="arch-t-sub">sysinfo · NVML · DXGI/PDH · GetIfTable2</text>
+                <text x="150" y="270" text-anchor="middle" class="arch-t-sub">WLAN · ICMP · Core Audio · Win32 Power</text>
+
+                <rect x="298" y="176" width="322" height="28" rx="6" class="arch-box-pipe"/>
+                <text x="459" y="194" text-anchor="middle" class="arch-t-am">\\.\pipe\edgegauge_telemetry (SDDL Read-Only)</text>
+
+                <line x1="459" y1="204" x2="459" y2="220" class="arch-line-am"/>
+
+                <rect x="298" y="220" width="322" height="70" rx="10" class="arch-box-t2"/>
+                <text x="459" y="246" text-anchor="middle" class="arch-t-am">edgegauge-sensor-svc.exe (6.1 MB WS)</text>
+                <text x="459" y="266" text-anchor="middle" class="arch-t-sub">Signed PawnIO MSR/RAPL · HWiNFO/LHM · NVMe SMART · ETW FPS</text>
+              </svg>
+            </div>
+
+            <div class="safety-stack">
+              <div class="safety-item">
+                <strong data-en="1. Restrictive Named Pipe SDDL" data-th="1. จำกัดสิทธิ์ Named Pipe ด้วย SDDL">1. Restrictive Named Pipe SDDL</strong>
+                <span data-en="D:(A;;GA;;;BA)(A;;GA;;;SY)(A;;GR;;;IU) grants interactive users read-only telemetry access and frees the security descriptor via LocalFree on shutdown." data-th="อนุญาตให้ผู้ใช้ทั่วไปอ่านข้อมูลได้อย่างเดียว และคืนหน่วยความจำ Security Descriptor ด้วย LocalFree ตอนปิดบริการ">D:(A;;GA;;;BA)(A;;GA;;;SY)(A;;GR;;;IU) grants interactive users read-only telemetry access and frees the security descriptor via LocalFree on shutdown.</span>
+              </div>
+              <div class="safety-item">
+                <strong data-en="2. Strict WebView2 CSP &amp; Standalone Bundle" data-th="2. WebView2 CSP เข้มงวด &amp; ฝัง UI ในไฟล์เดียว">2. Strict WebView2 CSP &amp; Standalone Bundle</strong>
+                <span data-en="Blocks external scripts and remote network origins; custom-protocol build.rs checks prevent localhost refused to connect errors." data-th="บล็อกสคริปต์ภายนอกและตรวจ ui/dist/index.html ตอน build กันปัญหา localhost refused to connect">Blocks external scripts and remote network origins; custom-protocol build.rs checks prevent localhost refused to connect errors.</span>
+              </div>
+              <div class="safety-item">
+                <strong data-en="3. Thread-Safe Atomic Config Persistence" data-th="3. บันทึก Config แบบ Atomic กันไฟล์ชนกัน">3. Thread-Safe Atomic Config Persistence</strong>
+                <span data-en="SAVE_LOCK mutex serializes rapid slider saves with retry + copy fallback to prevent Windows ERROR_SHARING_VIOLATION." data-th="ล็อกคิว SAVE_LOCK ป้องกันการเขียนทับชนกันบน Windows พร้อม retry และ copy fallback">SAVE_LOCK mutex serializes rapid slider saves with retry + copy fallback to prevent Windows ERROR_SHARING_VIOLATION.</span>
+              </div>
+              <div class="safety-item">
+                <strong data-en="4. Synchronous Uninstall Task Cleanup" data-th="4. ถอน Scheduled Task แบบรอจบจริง">4. Synchronous Uninstall Task Cleanup</strong>
+                <span data-en="NSIS uses ExecShellWait with system schtasks.exe /Delete so optional Task removal finishes cleanly before deleting files." data-th="NSIS ใช้ ExecShellWait เรียก schtasks.exe /Delete รอจนจบก่อนลบไฟล์ ป้องกันไฟล์ค้าง">NSIS uses ExecShellWait with system schtasks.exe /Delete so optional Task removal finishes cleanly before deleting files.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Comparison Table -->
+      <section class="section" id="compare">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker" data-en="Comparison" data-th="เปรียบเทียบ">Comparison</div>
+              <h2 class="section-title" data-en="How EdgeGauge compares on Windows" data-th="เปรียบเทียบ EdgeGauge กับโปรแกรมมอนิเตอร์ยอดนิยม">How EdgeGauge compares on Windows</h2>
+            </div>
+            <p
+              class="section-desc"
+              data-en="Combines Android-style floating micro-pills, full telemetry expansion, dual-profile fullscreen automation, and safe zero-injection ETW FPS in one lightweight MIT tool."
+              data-th="รวมความคล่องตัวแบบ Floating Pill บน Android แผงข้อมูลเต็ม สลับโหมดเต็มจออัตโนมัติ และ ETW FPS แบบปลอดภัยไว้ในโปรแกรมเดียว"
+            >
+              Combines Android-style floating micro-pills, full telemetry expansion, dual-profile fullscreen automation, and safe zero-injection ETW FPS in one lightweight MIT tool.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th data-en="Feature / Capability" data-th="คุณสมบัติ">Feature / Capability</th>
+                  <th class="col-eg">EdgeGauge</th>
+                  <th>Afterburner + RTSS</th>
+                  <th>HWiNFO64 OSD</th>
+                  <th>Rainmeter</th>
+                  <th>TrafficMonitor</th>
+                  <th>Xbox Game Bar</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-en="License &amp; Cost" data-th="ลิขสิทธิ์และราคา">License &amp; Cost</td>
+                  <td class="col-eg cmp-yes" data-en="Free (MIT)" data-th="ฟรี (MIT)">Free (MIT)</td>
+                  <td data-en="Freeware" data-th="ฟรีแวร์">Freeware</td>
+                  <td data-en="Free (Personal)" data-th="ฟรี (ส่วนตัว)">Free (Personal)</td>
+                  <td>GPL-2.0</td>
+                  <td>MIT</td>
+                  <td data-en="Built-in" data-th="ติดมากับระบบ">Built-in</td>
+                </tr>
+                <tr>
+                  <td data-en="Zero-Admin Core UI" data-th="หน้าจอหลัก Zero-Admin">Zero-Admin Core UI</td>
+                  <td class="col-eg cmp-yes">✅</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-yes">✅</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-yes">✅</td>
+                </tr>
+                <tr>
+                  <td data-en="No Vulnerable WinRing0.sys" data-th="ปลอด WinRing0.sys">No Vulnerable WinRing0.sys</td>
+                  <td class="col-eg cmp-yes">✅</td>
+                  <td class="cmp-yes">✅</td>
+                  <td class="cmp-yes">✅</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-yes">✅</td>
+                </tr>
+                <tr>
+                  <td data-en="Dual-Rail Micro Orbs (30 / 22 px)" data-th="Dual-Rail จิ๋ว 30 / 22 px">Dual-Rail Micro Orbs (30 / 22 px)</td>
+                  <td class="col-eg cmp-yes">✅</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-yes">✅</td>
+                  <td class="cmp-no">❌</td>
+                </tr>
+                <tr>
+                  <td data-en="Auto Desktop ↔ Fullscreen + Rules" data-th="สลับ Desktop ↔ Fullscreen + กฎ">Auto Desktop ↔ Fullscreen + Rules</td>
+                  <td class="col-eg cmp-yes">✅</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-no">❌</td>
+                </tr>
+                <tr>
+                  <td data-en="Zero-Injection ETW FPS &amp; 1% Low" data-th="ETW FPS &amp; 1% Low ไม่ฉีด DLL">Zero-Injection ETW FPS &amp; 1% Low</td>
+                  <td class="col-eg cmp-yes">✅</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-yes">✅</td>
+                </tr>
+                <tr>
+                  <td data-en="Multi-GPU (dGPU + iGPU + Multi-NVIDIA)" data-th="แยก dGPU / iGPU / Multi-NVIDIA">Multi-GPU (dGPU + iGPU + Multi-NVIDIA)</td>
+                  <td class="col-eg cmp-yes">✅</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-yes">✅</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-no">❌</td>
+                </tr>
+                <tr>
+                  <td data-en="Ghost Click-Through (Ctrl+Alt+G + Alt)" data-th="Ghost คลิกทะลุ (Ctrl+Alt+G + Alt)">Ghost Click-Through (Ctrl+Alt+G + Alt)</td>
+                  <td class="col-eg cmp-yes">✅</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-yes">✅</td>
+                  <td class="cmp-no">❌</td>
+                </tr>
+                <tr>
+                  <td data-en="Synchronized Click-to-Expand Flyout" data-th="คลิกกางแผงข้อมูลเต็มที่ Sync กัน">Synchronized Click-to-Expand Flyout</td>
+                  <td class="col-eg cmp-yes">✅</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-no">❌</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-part">⚠️</td>
+                  <td class="cmp-yes">✅</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p
+            class="table-legend"
+            data-en="Legend: ✅ Built-in  ·  ⚠️ Partial, manual setup, or plugin required  ·  ❌ Not available"
+            data-th="คำอธิบาย: ✅ มีครบในตัว  ·  ⚠️ รองรับบางส่วนหรือต้องตั้งค่า/ลงปลั๊กอินเพิ่ม  ·  ❌ ไม่มี"
+          >
+            Legend: ✅ Built-in &nbsp;·&nbsp; ⚠️ Partial, manual setup, or plugin required &nbsp;·&nbsp; ❌ Not available
+          </p>
+        </div>
+      </section>
+
+      <!-- Download & Build from Source -->
+      <section class="section" id="download">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <div class="section-kicker" data-en="Release v0.4.5" data-th="ดาวน์โหลด v0.4.5">Release v0.4.5</div>
+              <h2 class="section-title" data-en="Install in seconds or build from source" data-th="ติดตั้งในไม่กี่วินาทีหรือ Build เองจากซอร์สโค้ด">Install in seconds or build from source</h2>
+            </div>
+            <p
+              class="section-desc"
+              data-en="Installs per-user to %LOCALAPPDATA%\Programs\EdgeGauge\ without Admin prompts. Install signed PawnIO separately only if you want direct Intel MSR CPU package temps and RAPL Watts."
+              data-th="ติดตั้งแบบ Per-User ลง %LOCALAPPDATA%\Programs\EdgeGauge\ โดยไม่ขอสิทธิ์ Admin ลงไดรเวอร์ PawnIO แยกได้หากต้องการอุณหภูมิและวัตต์ CPU ผ่าน Intel MSR โดยตรง"
+            >
+              Installs per-user to <code>%LOCALAPPDATA%\Programs\EdgeGauge\</code> without Admin prompts. Install signed PawnIO separately only if you want direct Intel MSR CPU package temps and RAPL Watts.
+            </p>
+          </div>
+
+          <div class="install-grid">
+            <div class="download-card featured">
+              <div class="tags">
+                <span class="tag tag-cyan">Windows 10 / 11 x64</span>
+                <span class="tag tag-emerald">2.34 MB</span>
+                <span class="tag tag-amber">Per-User · No UAC</span>
+              </div>
+              <h3 data-en="Per-User NSIS Setup Installer" data-th="ตัวติดตั้ง Windows NSIS (Per-User)">Per-User NSIS Setup Installer</h3>
+              <p
+                data-en="Includes edgegauge.exe, optional edgegauge-sensor-svc.exe, Start Menu / Desktop shortcuts, optional Startup entry, and safe synchronous Scheduled Task removal on uninstall."
+                data-th="รวม edgegauge.exe, ตัวช่วย edgegauge-sensor-svc.exe, ช็อตคัต Start Menu / Desktop, ตัวเลือกเปิดพร้อม Windows และลบ Scheduled Task แบบรอจบจริงตอนถอนการติดตั้ง"
+              >
+                Includes edgegauge.exe, optional edgegauge-sensor-svc.exe, Start Menu / Desktop shortcuts, optional Startup entry, and safe synchronous Scheduled Task removal on uninstall.
+              </p>
+              <div class="hero-ctas">
+                <a
+                  class="btn btn-primary"
+                  href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe"
+                >
+                  ⬇ EdgeGauge_0.4.5_x64-setup.exe
+                </a>
+                <a
+                  class="btn"
+                  href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe.sha256"
+                >
+                  SHA-256
+                </a>
+              </div>
+              <div class="sha-box">SHA-256: 403cc019dbaa1e684e01c071096b1cfaf064fd850f8f4543b35cd1214ba438c9</div>
+              <div class="code-block">
+                <button type="button" class="btn btn-sm copy-btn" data-copy-target="cmd-install" data-en="Copy" data-th="คัดลอก">Copy</button>
+                <pre id="cmd-install"># Silent per-user install / upgrade (no UAC)
+.\EdgeGauge_0.4.5_x64-setup.exe /S
+
+# Optional Tier 2 sensor helper CLI
+"$env:LOCALAPPDATA\Programs\EdgeGauge\edgegauge-sensor-svc.exe" --once
+"$env:LOCALAPPDATA\Programs\EdgeGauge\edgegauge-sensor-svc.exe" --install-task
+"$env:LOCALAPPDATA\Programs\EdgeGauge\edgegauge-sensor-svc.exe" --stop</pre>
+              </div>
+            </div>
+
+            <div class="download-card">
+              <div class="tags">
+                <span class="tag tag-cyan">Rust + Bun + NSIS</span>
+                <span class="tag tag-emerald">18 / 18 Tests</span>
+              </div>
+              <h3 data-en="Build from Source (MIT)" data-th="คอมไพล์จากซอร์สโค้ด (MIT)">Build from Source (MIT)</h3>
+              <p
+                data-en="Run bun run build first so the Tauri custom-protocol bundle check passes, then verify tests, Clippy, release binaries, and NSIS setup packaging."
+                data-th="สั่ง bun run build ก่อนเพื่อให้ผ่านการตรวจ custom-protocol ใน build.rs จากนั้นรัน tests, Clippy, release build และสร้างตัวติดตั้ง NSIS"
+              >
+                Run bun run build first so the Tauri custom-protocol bundle check passes, then verify tests, Clippy, release binaries, and NSIS setup packaging.
+              </p>
+              <div class="code-block">
+                <button type="button" class="btn btn-sm copy-btn" data-copy-target="cmd-build" data-en="Copy" data-th="คัดลอก">Copy</button>
+                <pre id="cmd-build">git clone https://github.com/yutthaphon/EdgeGauge.git
+cd EdgeGauge
+bun run build
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo build --release --workspace
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Ft2 Two-Tier Engineering Colophon Footer -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <img src="favicon.svg" alt="" />
+            <div>
+              <div class="footer-name">EdgeGauge</div>
+              <div
+                class="footer-sub"
+                data-en="Zero-Admin floating multi-widget monitor &amp; fullscreen HUD for Windows 10/11."
+                data-th="โปรแกรม Floating Multi-Widget มอนิเตอร์ระบบและ Game HUD ไร้ Admin สำหรับ Windows 10/11"
+              >
+                Zero-Admin floating multi-widget monitor &amp; fullscreen HUD for Windows 10/11.
+              </div>
+            </div>
+          </div>
+
+          <div class="footer-links">
+            <a href="https://github.com/yutthaphon/EdgeGauge" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://github.com/yutthaphon/EdgeGauge/blob/main/README.md" target="_blank" rel="noopener noreferrer">README (EN)</a>
+            <a href="https://github.com/yutthaphon/EdgeGauge/blob/main/README.th.md" target="_blank" rel="noopener noreferrer">README (TH)</a>
+            <a href="https://github.com/yutthaphon/EdgeGauge/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">Spec</a>
+            <a href="https://github.com/yutthaphon/EdgeGauge/releases" target="_blank" rel="noopener noreferrer" data-en="Releases" data-th="เวอร์ชัน">Releases</a>
+            <a href="https://github.com/yutthaphon/EdgeGauge/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">Notices</a>
+            <a href="https://github.com/yutthaphon/EdgeGauge/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT</a>
+          </div>
+        </div>
+
+        <div class="footer-colophon">
+          <span>EdgeGauge v0.4.5 · MIT License · Yutthaphon Inchaiya</span>
+          <span data-en="Built with Rust · Tauri v2 · windows-rs · sysinfo · nvml-wrapper · PawnIO (LGPL-2.1 module)" data-th="พัฒนาด้วย Rust · Tauri v2 · windows-rs · sysinfo · nvml-wrapper · PawnIO (โมดูล LGPL-2.1)">Built with Rust · Tauri v2 · windows-rs · sysinfo · nvml-wrapper · PawnIO (LGPL-2.1 module)</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

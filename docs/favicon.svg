@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="egArc" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#070b14"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#243247" stroke-width="2"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#1e293b" stroke-width="5"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="url(#egArc)" stroke-width="5" stroke-dasharray="88 120" stroke-linecap="round" transform="rotate(-90 32 32)"/>
+  <circle cx="32" cy="32" r="6" fill="#22d7a5"/>
+</svg>

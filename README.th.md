@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/yutthaphon/EdgeGauge">
+  <a href="https://yutthaphon.github.io/EdgeGauge/?lang=th">
     <img src="docs/images/hero-banner.svg" alt="EdgeGauge — โปรแกรม Floating Multi-Widget มอนิเตอร์ระบบแบบไร้ Admin และ HUD เต็มจออัตโนมัติสำหรับ Windows 10/11" width="100%" />
   </a>
 </p>
@@ -7,7 +7,7 @@
 <p align="center">
   <a href="README.md">🇬🇧 English (README)</a> &nbsp;·&nbsp;
   <strong>🇹🇭 ภาษาไทย</strong> &nbsp;·&nbsp;
-  <a href="docs/SPEC.md">📋 เอกสารสเปก &amp; สถาปัตยกรรม</a> &nbsp;·&nbsp;
+  <a href="https://yutthaphon.github.io/EdgeGauge/?lang=th">🌐 เว็บไซต์โครงการ (GitHub Pages)</a> &nbsp;·&nbsp;
   <a href="https://github.com/yutthaphon/EdgeGauge/releases/latest">⬇ ดาวน์โหลด v0.4.5</a>
 </p>
 
@@ -16,7 +16,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-38bdf8?style=flat-square" alt="Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/stack-Rust%20%2B%20Tauri%20v2%20%2B%20TypeScript-6366f1?style=flat-square" alt="Rust + Tauri v2 + TypeScript" />
-  <img src="https://img.shields.io/badge/memory-~28%20MB%20(UI%20%2B%20Helper)-06b6d4?style=flat-square" alt="~28 MB RAM" />
+  <a href="https://yutthaphon.github.io/EdgeGauge/?lang=th"><img src="https://img.shields.io/badge/website-GitHub%20Pages-0ea5e9?style=flat-square" alt="GitHub Pages" /></a>
 </p>
 
 ---

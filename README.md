@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/yutthaphon/EdgeGauge">
+  <a href="https://yutthaphon.github.io/EdgeGauge/">
     <img src="docs/images/hero-banner.svg" alt="EdgeGauge — Zero-Admin Floating Multi-Widget Monitor &amp; Auto Fullscreen HUD for Windows 10/11" width="100%" />
   </a>
 </p>
@@ -7,7 +7,7 @@
 <p align="center">
   <strong>🇬🇧 English</strong> &nbsp;·&nbsp;
   <a href="README.th.md">🇹🇭 ภาษาไทย (Thai README)</a> &nbsp;·&nbsp;
-  <a href="docs/SPEC.md">📋 Architecture Spec</a> &nbsp;·&nbsp;
+  <a href="https://yutthaphon.github.io/EdgeGauge/">🌐 Official Website (GitHub Pages)</a> &nbsp;·&nbsp;
   <a href="https://github.com/yutthaphon/EdgeGauge/releases/latest">⬇ Download v0.4.5</a>
 </p>
 
@@ -16,7 +16,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-38bdf8?style=flat-square" alt="Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/stack-Rust%20%2B%20Tauri%20v2%20%2B%20TypeScript-6366f1?style=flat-square" alt="Rust + Tauri v2 + TypeScript" />
-  <img src="https://img.shields.io/badge/memory-~28%20MB%20(UI%20%2B%20Helper)-06b6d4?style=flat-square" alt="~28 MB RAM" />
+  <a href="https://yutthaphon.github.io/EdgeGauge/"><img src="https://img.shields.io/badge/website-GitHub%20Pages-0ea5e9?style=flat-square" alt="GitHub Pages" /></a>
 </p>
 
 ---
