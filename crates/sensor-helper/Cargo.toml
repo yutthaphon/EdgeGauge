@@ -1,0 +1,31 @@
+[package]
+name = "edgegauge-sensor-svc"
+version = "0.4.5"
+edition = "2021"
+authors = ["Yutthaphon Inchaiya <yutthaphon30667@gmail.com>"]
+license = "MIT"
+description = "Optional Tier-2 elevated telemetry service (signed PawnIO MSR/RAPL, ETW DxgKrnl FPS/1% Low, NVMe SMART) for EdgeGauge"
+repository = "https://github.com/yutthaphon/EdgeGauge"
+
+[[bin]]
+name = "edgegauge-sensor-svc"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows = { version = "0.58", features = [
+  "Win32_Foundation",
+  "Win32_Security",
+  "Win32_Security_Authorization",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Diagnostics_Etw",
+  "Win32_System_IO",
+  "Win32_System_Ioctl",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Memory",
+  "Win32_System_Pipes",
+  "Win32_System_Threading",
+  "Win32_System_Time",
+  "Win32_UI_WindowsAndMessaging",
+] }

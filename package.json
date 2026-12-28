@@ -1,0 +1,9 @@
+{
+  "name": "edgegauge",
+  "version": "0.4.5",
+  "private": true,
+  "scripts": {
+    "build": "bun run scripts/build-ui.ts",
+    "build:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1"
+  }
+}

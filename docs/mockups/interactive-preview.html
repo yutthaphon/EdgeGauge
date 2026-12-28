@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EdgeGauge v3 — Dual-Profile Multi-Widget Prototype (Desktop ↔ Fullscreen Auto-Switch)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #080d18;
+      --surface-glass: rgba(15, 23, 42, 0.80);
+      --surface-card: rgba(24, 33, 52, 0.78);
+      --surface-card-strong: rgba(20, 29, 48, 0.90);
+      --border-glass: rgba(255, 255, 255, 0.14);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --emerald: #22c55e;
+      --cyan: #06b6d4;
+      --sky: #38bdf8;
+      --violet: #a78bfa;
+      --amber: #f59e0b;
+      --coral: #ef4444;
+      --font-sans: "Plus Jakarta Sans", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+      --orb-size: 30px;
+      --orb-idle-opacity: 0.86;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* Windows 11 Dark Acrylic Desktop */
+    .desktop {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(60% 55% at 16% 20%, rgba(6, 182, 212, 0.20), transparent 65%),
+        radial-gradient(50% 50% at 86% 74%, rgba(34, 197, 94, 0.15), transparent 62%),
+        radial-gradient(40% 42% at 54% 46%, rgba(167, 139, 250, 0.08), transparent 68%),
+        linear-gradient(145deg, #060a13 0%, #0c1528 50%, #09111f 100%);
+      transition: background 280ms ease;
+    }
+
+    /* Simulated fullscreen game backdrop when Simulate Fullscreen is toggled */
+    .desktop.is-fullscreen-sim {
+      background:
+        radial-gradient(70% 60% at 50% 35%, rgba(245, 158, 11, 0.18), transparent 65%),
+        radial-gradient(55% 50% at 22% 80%, rgba(167, 139, 250, 0.16), transparent 62%),
+        linear-gradient(160deg, #0c0a16 0%, #151226 52%, #0a101d 100%);
+    }
+
+    .bg-window {
+      position: absolute;
+      left: 72px;
+      top: 118px;
+      width: min(640px, 50vw);
+      height: 430px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0.56;
+    }
+
+    .bg-window-bar {
+      height: 34px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .bg-code {
+      padding: 18px 20px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.72;
+      color: rgba(148, 163, 184, 0.48);
+      white-space: pre;
+    }
+    .bg-code .kw { color: rgba(56, 189, 248, 0.58); }
+    .bg-code .fn { color: rgba(34, 197, 94, 0.58); }
+    .bg-code .ty { color: rgba(167, 139, 250, 0.54); }
+    .bg-code .str { color: rgba(245, 158, 11, 0.46); }
+
+    /* Interactive Toolbar */
+    .proto-toolbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      max-width: calc(100vw - 24px);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(12, 19, 36, 0.86);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .proto-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 8px 0 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .proto-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, var(--emerald), var(--cyan), var(--emerald));
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.72);
+      flex-shrink: 0;
+    }
+
+    .tb-group { display: flex; align-items: center; gap: 3px; }
+    .tb-sep { width: 1px; height: 18px; background: var(--border-subtle); margin: 0 2px; }
+
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .tb-btn:hover { background: rgba(255, 255, 255, 0.07); color: var(--text-primary); }
+    .tb-btn.active { background: rgba(34, 197, 94, 0.16); border-color: rgba(34, 197, 94, 0.45); color: #dcfce7; }
+    .tb-btn.fs-active { background: rgba(167, 139, 250, 0.22); border-color: rgba(167, 139, 250, 0.60); color: #ede9fe; }
+    .tb-btn.alert-active { background: rgba(239, 68, 68, 0.20); border-color: rgba(239, 68, 68, 0.55); color: #fee2e2; }
+    .tb-btn.ghost-active { background: rgba(6, 182, 212, 0.20); border-color: rgba(6, 182, 212, 0.50); color: #cffafe; }
+
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid rgba(56, 189, 248, 0.85);
+      outline-offset: 2px;
+    }
+
+    .proto-hint {
+      position: fixed;
+      bottom: 52px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.60);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      color: var(--text-secondary);
+      pointer-events: none;
+      backdrop-filter: blur(10px);
+      white-space: nowrap;
+    }
+
+    /* Profile Auto-Switch Toast Banner */
+    .profile-toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 86;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(167, 139, 250, 0.48);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      font-size: 11px;
+      font-weight: 600;
+      color: #ede9fe;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+    .profile-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .ghost-banner {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.16);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      color: #cffafe;
+      font-size: 10.5px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      backdrop-filter: blur(12px);
+    }
+    .desktop.is-ghost .ghost-banner { display: inline-flex; }
+
+    /* =====================================================
+       MULTI-MICRO-WIDGET EDGE RAIL
+       ===================================================== */
+    .widget-rail {
+      position: fixed;
+      z-index: 65;
+      display: flex;
+      gap: 5px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(9, 14, 26, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+      opacity: var(--orb-idle-opacity);
+      transition:
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 200ms ease,
+        right 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        left 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        top 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        bottom 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .widget-rail.hidden-by-profile { opacity: 0 !important; pointer-events: none !important; transform: scale(0.9); }
+    .widget-rail:hover, .widget-rail.expanded { opacity: 1; }
+
+    .widget-rail.edge-right { flex-direction: column; right: 10px; top: 48%; transform: translateY(-50%); }
+    .widget-rail.edge-left { flex-direction: column; left: 10px; top: 48%; transform: translateY(-50%); }
+    .widget-rail.edge-top { flex-direction: row; top: 64px; left: 50%; transform: translateX(-50%); }
+    .widget-rail.edge-bottom { flex-direction: row; bottom: 52px; left: 50%; transform: translateX(-50%); }
+
+    .widget-rail.style-chip { border-radius: 12px; padding: 4px; gap: 4px; }
+
+    .widget-rail.peek.edge-right { right: -22px; }
+    .widget-rail.peek.edge-right:hover, .widget-rail.peek.edge-right.expanded { right: 10px; }
+    .widget-rail.peek.edge-left { left: -22px; }
+    .widget-rail.peek.edge-left:hover, .widget-rail.peek.edge-left.expanded { left: 10px; }
+    .widget-rail.peek.edge-top { top: 44px; }
+    .widget-rail.peek.edge-top:hover, .widget-rail.peek.edge-top.expanded { top: 64px; }
+    .widget-rail.peek.edge-bottom { bottom: 32px; }
+    .widget-rail.peek.edge-bottom:hover, .widget-rail.peek.edge-bottom.expanded { bottom: 52px; }
+
+    .desktop.is-ghost .widget-rail {
+      border-style: dashed;
+      border-color: rgba(6, 182, 212, 0.72);
+    }
+
+    .m-orb {
+      position: relative;
+      width: var(--orb-size);
+      height: var(--orb-size);
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 23, 42, 0.88);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+    .m-orb:hover { transform: scale(1.14); z-index: 3; border-color: rgba(255, 255, 255, 0.40); }
+    .m-orb.is-alert { border-color: rgba(239, 68, 68, 0.90); animation: microAlertPulse 1.4s ease-in-out infinite; }
+    @keyframes microAlertPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.20), 0 0 12px rgba(239, 68, 68, 0.48); }
+      50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.06), 0 0 20px rgba(239, 68, 68, 0.78); }
+    }
+    .m-orb svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+    .m-orb .wave-clip { display: none; position: absolute; inset: 2px; border-radius: 50%; overflow: hidden; pointer-events: none; }
+    .widget-rail.style-liquid .m-orb .wave-clip { display: block; }
+    .m-orb .wave-lvl { position: absolute; left: -50%; width: 200%; height: 200%; }
+    .m-orb .wave-fill { position: absolute; inset: 0; border-radius: 42%; opacity: 0.42; animation: microWave 6s linear infinite; }
+    @keyframes microWave { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .m-orb-text { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; line-height: 0.96; text-shadow: 0 1px 3px rgba(0,0,0,0.85); }
+    .m-orb-val { font-family: var(--font-mono); font-size: calc(var(--orb-size) * 0.285); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); letter-spacing: -0.04em; }
+    .m-orb-tag { font-size: calc(var(--orb-size) * 0.195); font-weight: 700; letter-spacing: 0.02em; color: rgba(203,213,225,0.86); text-transform: uppercase; margin-top: 1px; }
+
+    .m-chip {
+      display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px;
+      border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(15, 23, 42, 0.86); cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: transform 150ms ease, border-color 150ms ease;
+    }
+    .m-chip:hover { transform: scale(1.05); border-color: rgba(255, 255, 255, 0.34); }
+    .m-chip.is-alert { border-color: rgba(239, 68, 68, 0.88); background: rgba(127, 29, 29, 0.56); animation: microAlertPulse 1.4s ease-in-out infinite; }
+    .m-chip-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+    .m-chip-tag { font-size: 9px; font-weight: 700; color: var(--text-secondary); letter-spacing: 0.03em; }
+    .m-chip-val { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+    .widget-rail.edge-right .m-chip, .widget-rail.edge-left .m-chip { justify-content: space-between; min-width: 80px; }
+
+    /* =====================================================
+       FULL WIDGET FLYOUT
+       ===================================================== */
+    .flyout {
+      position: fixed;
+      z-index: 60;
+      width: 446px;
+      max-height: calc(100vh - 108px);
+      overflow-y: auto;
+      padding: 15px 16px;
+      border-radius: 18px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(24px) saturate(135%);
+      -webkit-backdrop-filter: blur(24px) saturate(135%);
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flyout.open { opacity: 1; pointer-events: auto; }
+    .flyout.edge-right { right: 64px; top: 48%; transform: translateY(-50%) scale(0.95); transform-origin: right center; }
+    .flyout.edge-right.open { transform: translateY(-50%) scale(1); }
+    .flyout.edge-right.chip-offset { right: 112px; }
+    .flyout.edge-left { left: 64px; top: 48%; transform: translateY(-50%) scale(0.95); transform-origin: left center; }
+    .flyout.edge-left.open { transform: translateY(-50%) scale(1); }
+    .flyout.edge-left.chip-offset { left: 112px; }
+    .flyout.edge-top { top: 108px; left: 50%; transform: translateX(-50%) scale(0.95); transform-origin: top center; }
+    .flyout.edge-top.open { transform: translateX(-50%) scale(1); }
+    .flyout.edge-bottom { bottom: 98px; left: 50%; transform: translateX(-50%) scale(0.95); transform-origin: bottom center; }
+    .flyout.edge-bottom.open { transform: translateX(-50%) scale(1); }
+
+    .fly-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 10px; }
+    .fly-brand { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 700; }
+    .live-badge {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--emerald); background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.32);
+      padding: 2px 6px; border-radius: 999px;
+    }
+    .live-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--emerald); }
+    .fly-badges { display: flex; align-items: center; gap: 4px; }
+    .hdr-pill {
+      font-family: var(--font-mono); font-size: 9px; font-weight: 600; padding: 2px 7px;
+      border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle); color: var(--text-secondary); white-space: nowrap;
+    }
+    .hdr-pill.bat { color: #bbf7d0; border-color: rgba(34,197,94,0.30); background: rgba(34,197,94,0.10); }
+    .hdr-pill.prof-desktop { color: #a5f3fc; border-color: rgba(6,182,212,0.34); background: rgba(6,182,212,0.12); }
+    .hdr-pill.prof-fullscreen { color: #ddd6fe; border-color: rgba(167,139,250,0.45); background: rgba(167,139,250,0.18); }
+
+    .thermals-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 9px; }
+    .mini-gauge { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 6px; border-radius: 12px; background: var(--surface-card); border: 1px solid rgba(255,255,255,0.07); }
+    .mini-ring { position: relative; width: 46px; height: 46px; display: grid; place-items: center; }
+    .mini-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .mini-ring-val { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .mini-label { font-size: 9.5px; font-weight: 700; letter-spacing: 0.05em; color: var(--text-secondary); }
+    .mini-sub { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-primary); }
+
+    .fly-card { padding: 10px 12px; border-radius: 12px; background: var(--surface-card); border: 1px solid rgba(255,255,255,0.07); margin-bottom: 9px; }
+    .card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .card-title { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-secondary); text-transform: uppercase; }
+    .card-metric { font-family: var(--font-mono); font-size: 10px; font-weight: 600; color: var(--text-primary); }
+    .bar-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-emerald { background: linear-gradient(90deg, var(--emerald), var(--cyan)); }
+    .bar-cyan { background: linear-gradient(90deg, #0ea5e9, var(--cyan)); }
+
+    .proc-list { margin-top: 7px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .proc-pill { display: flex; justify-content: space-between; gap: 4px; padding: 3px 6px; border-radius: 6px; background: rgba(15,23,42,0.60); font-size: 9.5px; color: var(--text-secondary); }
+    .proc-pill span:last-child { font-family: var(--font-mono); color: var(--text-primary); }
+
+    .sparkline-svg { width: 100%; height: 50px; display: block; margin-bottom: 7px; }
+    .driver-list { display: flex; flex-direction: column; gap: 4px; }
+    .driver-row { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 8px; padding: 4px 7px; border-radius: 7px; background: rgba(15,23,42,0.50); font-size: 10.5px; }
+    .drv-name { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-primary); }
+    .drv-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .drv-spd { font-family: var(--font-mono); font-size: 10px; }
+    .pin-tag { font-size: 8.5px; font-weight: 700; padding: 1px 5px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase; }
+    .pin-tag.on { background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.35); color: #86efac; }
+    .pin-tag.off { background: rgba(148,163,184,0.10); border: 1px solid rgba(148,163,184,0.22); color: var(--text-muted); }
+
+    .drive-row { margin-bottom: 7px; }
+    .drive-row:last-child { margin-bottom: 0; }
+    .drive-meta { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; margin-bottom: 3px; }
+    .drive-meta strong { font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+    .drive-meta span.val { font-family: var(--font-mono); font-size: 10px; color: var(--text-secondary); }
+
+    .fly-footer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .fly-action {
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px;
+      border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-secondary);
+      font-family: var(--font-sans); font-size: 9.5px; font-weight: 600; cursor: pointer;
+    }
+    .fly-action:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+    .fly-action.active { background: rgba(6,182,212,0.16); border-color: rgba(6,182,212,0.42); color: #a5f3fc; }
+    .fly-action svg { width: 13px; height: 13px; }
+
+    /* =====================================================
+       MAIN PROGRAM (DUAL-PROFILE CONTROL CENTER)
+       ===================================================== */
+    .main-window {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.96);
+      width: min(1100px, calc(100vw - 90px));
+      height: min(724px, calc(100vh - 96px));
+      z-index: 52;
+      display: flex;
+      flex-direction: column;
+      border-radius: 14px;
+      background: rgba(13, 20, 38, 0.92);
+      backdrop-filter: blur(28px) saturate(140%);
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 30px 90px rgba(0,0,0,0.66), inset 0 1px 0 rgba(255,255,255,0.14);
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .main-window.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+
+    .win-titlebar {
+      height: 42px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 10px 0 16px; background: rgba(9,14,26,0.68); border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .win-title-left { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; }
+    .win-title-left span.sub { font-weight: 500; color: var(--text-muted); }
+    .win-title-right { display: flex; align-items: center; gap: 10px; }
+    .self-usage-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+      background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.30);
+      font-family: var(--font-mono); font-size: 10px; color: #bbf7d0;
+    }
+    .win-controls { display: flex; gap: 2px; }
+    .win-ctrl-btn { width: 30px; height: 26px; border: none; border-radius: 6px; background: transparent; color: var(--text-secondary); cursor: pointer; display: grid; place-items: center; }
+    .win-ctrl-btn:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+    .win-ctrl-btn.close:hover { background: #dc2626; color: #ffffff; }
+
+    .win-body { flex: 1; display: grid; grid-template-columns: 184px 1fr; min-height: 0; }
+    .win-sidebar {
+      display: flex; flex-direction: column; gap: 4px; padding: 14px 10px;
+      background: rgba(9,14,26,0.45); border-right: 1px solid rgba(255,255,255,0.07);
+    }
+    .nav-item {
+      position: relative; display: flex; align-items: center; gap: 9px; padding: 8px 11px;
+      border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--text-secondary);
+      font-family: var(--font-sans); font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.06); color: var(--text-primary); }
+    .nav-item.active { background: rgba(167,139,250,0.14); border-color: rgba(167,139,250,0.32); color: var(--text-primary); font-weight: 600; }
+    .nav-item.active::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 999px; background: var(--violet); }
+    .nav-item svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .sidebar-footer { margin-top: auto; padding: 10px 8px 2px; font-size: 9.5px; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.06); white-space: nowrap; }
+
+    .win-content {
+      padding: 13px 16px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: 356px 1fr;
+      gap: 11px;
+      align-content: start;
+    }
+
+    /* Dual-Profile Switcher Bar */
+    .profile-bar {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(9, 14, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+
+    .prof-tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(20, 29, 48, 0.55);
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-sans);
+      transition: all 160ms ease;
+    }
+    .prof-tab:hover { background: rgba(30, 41, 59, 0.72); color: var(--text-primary); }
+    .prof-tab.active-desktop {
+      background: rgba(6, 182, 212, 0.14);
+      border-color: rgba(6, 182, 212, 0.52);
+      color: var(--text-primary);
+      box-shadow: 0 0 18px rgba(6, 182, 212, 0.16);
+    }
+    .prof-tab.active-fullscreen {
+      background: rgba(167, 139, 250, 0.16);
+      border-color: rgba(167, 139, 250, 0.58);
+      color: var(--text-primary);
+      box-shadow: 0 0 18px rgba(167, 139, 250, 0.18);
+    }
+
+    .prof-icon {
+      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+      display: grid; place-items: center;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .prof-tab.active-desktop .prof-icon { background: rgba(6, 182, 212, 0.20); color: #67e8f9; }
+    .prof-tab.active-fullscreen .prof-icon { background: rgba(167, 139, 250, 0.24); color: #ddd6fe; }
+
+    .prof-name { font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .prof-summary { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-secondary); margin-top: 2px; }
+    .prof-live-dot { font-size: 8.5px; font-weight: 700; padding: 1px 5px; border-radius: 999px; background: rgba(34,197,94,0.18); color: #86efac; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .prof-bar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-left: 8px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .auto-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10.5px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+    .action-mode-btn {
+      padding: 4px 9px; border-radius: 7px; border: 1px solid rgba(167, 139, 250, 0.36);
+      background: rgba(167, 139, 250, 0.12); color: #ede9fe;
+      font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .action-mode-btn.hide-mode { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.14); color: #fde68a; }
+
+    /* Cards inside Win Content */
+    .panel-card { padding: 13px 14px; border-radius: 12px; background: var(--surface-card-strong); border: 1px solid rgba(255,255,255,0.08); }
+    .panel-card.full { grid-column: 1 / -1; }
+    .panel-heading { font-size: 12px; font-weight: 700; margin: 0 0 9px 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .badge-edit {
+      font-family: var(--font-mono); font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: rgba(167,139,250,0.16); border: 1px solid rgba(167,139,250,0.40); color: #ddd6fe;
+    }
+    .badge-edit.desktop { background: rgba(6,182,212,0.14); border-color: rgba(6,182,212,0.38); color: #a5f3fc; }
+
+    .mini-cluster-box {
+      height: 76px; border-radius: 10px;
+      background: radial-gradient(circle at center, rgba(6,182,212,0.14), transparent 64%), rgba(8,12,22,0.78);
+      border: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; margin-bottom: 9px; flex-wrap: wrap;
+    }
+
+    .seg-pills { display: flex; gap: 5px; margin-bottom: 9px; }
+    .seg-pill {
+      flex: 1; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--border-subtle);
+      background: rgba(255,255,255,0.03); color: var(--text-secondary);
+      font-family: var(--font-sans); font-size: 10px; font-weight: 600; cursor: pointer;
+    }
+    .seg-pill.active { background: rgba(34,197,94,0.16); border-color: rgba(34,197,94,0.48); color: #dcfce7; }
+
+    .ctrl-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; }
+    .ctrl-label { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-secondary); }
+    .ctrl-label strong { font-family: var(--font-mono); font-size: 10px; color: var(--text-primary); }
+    input[type="range"] { width: 100%; accent-color: var(--emerald); cursor: pointer; margin: 0; }
+
+    .edge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 4px; }
+    .edge-btn {
+      padding: 5px 4px; border-radius: 8px; border: 1px solid var(--border-subtle);
+      background: rgba(255,255,255,0.03); color: var(--text-secondary); font-size: 9.5px; font-weight: 700; cursor: pointer;
+    }
+    .edge-btn.active { background: rgba(6,182,212,0.18); border-color: var(--cyan); color: #cffafe; }
+
+    .prof-switches {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; padding-top: 9px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+
+    /* Multi-Widget Toggle Grid */
+    .cat-group { margin-bottom: 8px; }
+    .cat-group:last-child { margin-bottom: 0; }
+    .cat-label { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+    .widget-chip-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+    .w-toggle {
+      display: flex; align-items: center; justify-content: space-between; gap: 5px;
+      padding: 5.5px 8px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.15);
+      background: rgba(9,14,26,0.52); color: var(--text-secondary); cursor: pointer; font-family: var(--font-sans);
+    }
+    .w-toggle:hover { background: rgba(255,255,255,0.06); color: var(--text-primary); }
+    .w-toggle.on { background: rgba(30,41,59,0.74); border-color: rgba(34,197,94,0.38); color: var(--text-primary); }
+    .wt-left { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; min-width: 0; }
+    .wt-check { width: 13px; height: 13px; border-radius: 4px; border: 1.5px solid rgba(148,163,184,0.45); display: grid; place-items: center; flex-shrink: 0; }
+    .w-toggle.on .wt-check { background: var(--emerald); border-color: var(--emerald); color: #052e16; }
+    .wt-val { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-secondary); white-space: nowrap; }
+    .w-toggle.on .wt-val { color: #e2e8f0; }
+
+    /* Bottom Card */
+    .bottom-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
+    .t-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; color: var(--text-primary); }
+    .switch { position: relative; width: 32px; height: 18px; flex-shrink: 0; border: none; border-radius: 999px; background: rgba(71,85,105,0.65); cursor: pointer; padding: 0; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: #e2e8f0; transition: transform 160ms ease; }
+    .switch.on { background: linear-gradient(90deg, var(--emerald), var(--cyan)); }
+    .switch.on::after { transform: translateX(14px); background: #ffffff; }
+
+    .detect-note {
+      font-size: 10px; color: var(--text-secondary); line-height: 1.5;
+      padding: 7px 9px; border-radius: 8px; background: rgba(9,14,26,0.55); border: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 8px;
+    }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .threshold-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3.5px 8px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-size: 9.5px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    .tier-stack { display: flex; flex-direction: column; gap: 6px; }
+    .tier-pill { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; font-size: 10.5px; font-weight: 600; }
+    .tier-pill.connected { background: rgba(34,197,94,0.10); border: 1px solid rgba(34,197,94,0.34); color: #dcfce7; }
+    .tier-pill.optional { background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.28); color: #e0f2fe; }
+    .tier-sub { display: block; font-size: 9.2px; font-weight: 400; color: var(--text-secondary); margin-top: 1px; }
+
+    /* =====================================================
+       SCREENSHOT SHOWCASE MODES
+       ===================================================== */
+    body.is-shot .proto-toolbar, body.is-shot .proto-hint { display: none !important; }
+    body.is-shot .widget-rail, body.is-shot .flyout, body.is-shot .main-window { transition: none !important; }
+
+    .shot-header {
+      display: none; position: fixed; top: 22px; left: 34px; z-index: 88;
+      align-items: center; gap: 11px; padding: 8px 16px; border-radius: 999px;
+      background: rgba(13,20,38,0.78); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 12px 30px rgba(0,0,0,0.38);
+    }
+    body.is-shot .shot-header { display: inline-flex; }
+    .shot-header-title { font-size: 14px; font-weight: 700; }
+    .shot-header-sep { width: 1px; height: 14px; background: rgba(148,163,184,0.3); }
+    .shot-header-sub { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+
+    .floating-showcase {
+      display: none; position: fixed; left: 44.5%; top: 49%; transform: translate(-50%, -50%);
+      z-index: 56; width: min(1220px, calc(100vw - 260px));
+      grid-template-columns: 310px 1fr 346px; gap: 18px; align-items: stretch;
+    }
+    body.shot-floating .floating-showcase { display: grid; }
+    body.shot-floating .bg-window { opacity: 0.16; }
+
+    .sc-card {
+      padding: 18px; border-radius: 18px; background: rgba(13,20,38,0.78);
+      backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,0.13);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.50), inset 0 1px 0 rgba(255,255,255,0.12);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .sc-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+    .sc-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+    .sc-stage {
+      flex: 1; border-radius: 13px; background: rgba(8,12,22,0.78);
+      border: 1px solid rgba(255,255,255,0.07); padding: 14px;
+      display: flex; flex-direction: column; justify-content: center; gap: 12px;
+      position: relative; overflow: hidden;
+    }
+
+    .size-compare { display: flex; align-items: center; justify-content: space-around; gap: 10px; }
+    .cmp-item { display: flex; flex-direction: column; align-items: center; gap: 7px; font-family: var(--font-mono); font-size: 9.5px; color: var(--text-secondary); }
+    .old-outline { width: 62px; height: 62px; border-radius: 50%; border: 1.5px dashed rgba(148,163,184,0.45); display: grid; place-items: center; color: var(--text-muted); font-size: 10px; }
+    .new-orb-ref { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--emerald); background: rgba(15,23,42,0.9); box-shadow: 0 0 14px rgba(34,197,94,0.42); display: grid; place-items: center; font-size: 7.5px; font-weight: 700; color: var(--text-primary); }
+    .new-chip-ref { height: 22px; padding: 0 7px; border-radius: 6px; border: 1px solid rgba(6,182,212,0.55); background: rgba(15,23,42,0.9); display: inline-flex; align-items: center; gap: 4px; font-size: 8.5px; font-weight: 700; }
+
+    .zoom-pair { display: flex; align-items: center; justify-content: space-around; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.10); }
+    .zoom-orb { width: 78px; height: 78px; border-radius: 50%; position: relative; background: rgba(15,23,42,0.9); border: 1.5px solid rgba(255,255,255,0.22); display: grid; place-items: center; box-shadow: 0 0 24px rgba(34,197,94,0.28); }
+    .zoom-orb svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .zoom-chip { height: 36px; padding: 0 12px; border-radius: 10px; background: rgba(15,23,42,0.92); border: 1.5px solid rgba(6,182,212,0.5); display: inline-flex; align-items: center; gap: 7px; }
+    .sc-stat-strip { display: flex; justify-content: space-between; padding: 7px 10px; border-radius: 8px; background: rgba(34,197,94,0.10); border: 1px solid rgba(34,197,94,0.28); font-family: var(--font-mono); font-size: 10px; color: #bbf7d0; }
+
+    .cluster-cat { margin-bottom: 10px; }
+    .cluster-cat:last-child { margin-bottom: 0; }
+    .cluster-cat-label { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+    .cluster-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .demo-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 10px; background: rgba(20,29,48,0.90); border: 1px solid rgba(255,255,255,0.12); }
+    .demo-chip .tag { font-size: 9.5px; font-weight: 700; color: var(--text-secondary); }
+    .demo-chip .val { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-primary); }
+    .demo-chip .sub { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); }
+    .demo-chip.optional { border-style: dashed; opacity: 0.85; }
+
+    .dock-strip-box { padding: 10px; border-radius: 10px; background: rgba(26,20,46,0.72); border: 1px solid rgba(167,139,250,0.34); }
+    .dock-box-label { font-family: var(--font-mono); font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .game-bar-demo { display: flex; flex-wrap: wrap; gap: 4px; padding: 5px 6px; border-radius: 9px; background: rgba(6,10,19,0.88); border: 1px solid rgba(255,255,255,0.12); }
+    .gb-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border-radius: 6px; background: rgba(30,41,59,0.72); font-family: var(--font-mono); font-size: 9px; font-weight: 700; }
+
+    .dual-edge-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .edge-bezel-mini { position: relative; height: 170px; border-radius: 10px; background: rgba(6,10,19,0.75); border: 1px solid rgba(255,255,255,0.08); overflow: hidden; padding: 8px 10px; }
+    .bezel-line-r { position: absolute; top: 0; bottom: 0; right: 0; width: 3px; background: linear-gradient(180deg, rgba(6,182,212,0.2), rgba(34,197,94,0.85), rgba(6,182,212,0.2)); }
+    .bezel-line-r.red { background: linear-gradient(180deg, rgba(239,68,68,0.2), rgba(239,68,68,0.9), rgba(245,158,11,0.2)); }
+    .mini-rail-demo { position: absolute; right: 6px; top: 56%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; }
+    .mini-rail-demo.peek { right: -16px; }
+    .mr-dot { width: 26px; height: 26px; border-radius: 50%; background: rgba(15,23,42,0.92); border: 2px solid var(--cyan); display: grid; place-items: center; font-family: var(--font-mono); font-size: 7px; font-weight: 700; }
+    .mr-dot.alert { border-color: var(--coral); color: #fecaca; box-shadow: 0 0 0 4px rgba(239,68,68,0.20), 0 0 16px rgba(239,68,68,0.65); }
+
+    .scale-callout {
+      display: none; position: fixed; right: 60px; top: 48%; transform: translateY(-50%); z-index: 66;
+      padding: 5px 10px; border-radius: 999px; background: rgba(15,23,42,0.84);
+      border: 1px solid rgba(34,197,94,0.42); font-family: var(--font-mono); font-size: 10px; color: #bbf7d0; white-space: nowrap;
+    }
+    body.shot-floating .scale-callout { display: inline-flex; }
+
+    body.shot-full .bg-window { left: 82px; top: 158px; width: 720px; height: 500px; opacity: 0.72; }
+    body.shot-full .flyout.edge-right { right: 68px; width: 472px; padding: 17px 18px; }
+    body.shot-full .sparkline-svg { height: 64px; }
+
+    body.shot-main .main-window { top: 51.5%; left: 50%; width: 1120px; height: 734px; }
+    body.shot-main .widget-rail.edge-top { top: 22px; right: 34px; left: auto; transform: none; }
+
+    .taskbar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 42px; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; padding: 0 18px;
+      background: rgba(9,14,26,0.74); backdrop-filter: blur(20px); border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .taskbar-center { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+    .tb-app-icon { width: 27px; height: 27px; border-radius: 7px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.08); display: grid; place-items: center; color: var(--text-secondary); }
+    .tb-app-icon.edgegauge { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.35); cursor: pointer; }
+    .taskbar-tray { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 11px; color: var(--text-secondary); font-family: var(--font-mono); }
+    .tray-orb { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--emerald); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop" id="desktop">
+    <div class="bg-window" aria-hidden="true">
+      <div class="bg-window-bar"><span>src-tauri/src/profiles.rs</span><span>·</span><span>Dual-Profile Fullscreen Auto-Switch</span></div>
+      <div class="bg-code"><span class="kw">pub struct</span> <span class="ty">ProfileConfig</span> {
+    <span class="kw">pub</span> action: <span class="ty">ProfileAction</span>,   <span class="str">// SwitchPreset | HideAll</span>
+    <span class="kw">pub</span> style: <span class="ty">OrbStyle</span>,         <span class="str">// MicroOrb | GameChip | LiquidMini</span>
+    <span class="kw">pub</span> size_px: <span class="ty">u16</span>,            <span class="str">// Desktop 30px / Fullscreen 22px</span>
+    <span class="kw">pub</span> opacity: <span class="ty">f32</span>,            <span class="str">// Desktop 0.86 / Fullscreen 0.68</span>
+    <span class="kw">pub</span> dock: <span class="ty">DockEdge</span>,          <span class="str">// Right Rail ↔ Top Game-Bar</span>
+    <span class="kw">pub</span> auto_ghost: <span class="ty">bool</span>,        <span class="str">// Click-through in Fullscreen</span>
+    <span class="kw">pub</span> widgets: <span class="ty">Vec</span>&lt;<span class="ty">String</span>&gt;,    <span class="str">// Independent per profile</span>
+}
+
+<span class="kw">pub fn</span> <span class="fn">detect_fullscreen_debounced</span>() -&gt; <span class="ty">bool</span> {
+    <span class="str">// SHQueryUserNotificationState + rcMonitor match (250ms debounce)</span>
+}</div>
+    </div>
+
+    <div class="shot-header">
+      <span class="proto-dot" style="width:11px;height:11px;"></span>
+      <span class="shot-header-title">EdgeGauge</span>
+      <span class="shot-header-sep"></span>
+      <span class="shot-header-sub" id="shotHeaderSub">Dual-Profile Multi-Widget System</span>
+    </div>
+
+    <!-- ?shot=floating Showcase -->
+    <section class="floating-showcase" aria-label="Half-Size Multi-Widget & Dual-Profile Showcase">
+      <div class="sc-card">
+        <div>
+          <div class="sc-title">A · Half-Size Micro-Scale</div>
+          <div class="sc-sub">Default 30px vs previous 62px orb</div>
+        </div>
+        <div class="sc-stage">
+          <div class="size-compare">
+            <div class="cmp-item"><div class="old-outline">62 px</div><span>Old Orb</span></div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            <div class="cmp-item"><div class="new-orb-ref">62%</div><span style="color:#86efac;">30 px</span></div>
+            <div class="cmp-item"><div class="new-chip-ref"><span class="dot" style="background:var(--emerald);"></span>34%</div><span style="color:#67e8f9;">22 px</span></div>
+          </div>
+          <div class="zoom-pair">
+            <div style="text-align:center;">
+              <div class="zoom-orb">
+                <svg viewBox="0 0 78 78">
+                  <circle cx="39" cy="39" r="34" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4.5"/>
+                  <circle cx="39" cy="39" r="34" fill="none" stroke="#22c55e" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="81.2"/>
+                </svg>
+                <div style="text-align:center;line-height:1.0;">
+                  <div style="font-family:var(--font-mono);font-size:18px;font-weight:700;">62%</div>
+                  <div style="font-size:9.5px;font-weight:700;color:#cbd5e1;">RAM</div>
+                </div>
+              </div>
+              <div style="font-size:9.5px;color:var(--text-muted);margin-top:6px;">Micro Orb (Desktop)</div>
+            </div>
+            <div style="text-align:center;">
+              <div class="zoom-chip">
+                <span class="dot" style="background:var(--amber);width:7px;height:7px;"></span>
+                <span style="font-size:10px;font-weight:700;color:var(--text-secondary);">RTX</span>
+                <span style="font-family:var(--font-mono);font-size:13px;font-weight:700;">76°C</span>
+              </div>
+              <div style="font-size:9.5px;color:var(--text-muted);margin-top:16px;">Game Chip (Fullscreen)</div>
+            </div>
+          </div>
+          <div class="sc-stat-strip"><span>-52% Diameter</span><span>-77% Screen Area</span></div>
+        </div>
+      </div>
+
+      <div class="sc-card">
+        <div>
+          <div class="sc-title">B · Multi-Widget Modular Cluster</div>
+          <div class="sc-sub">Pin any combination per profile — GPU, Drive, NIC, Battery &amp; Gaming</div>
+        </div>
+        <div class="sc-stage" style="justify-content:flex-start;">
+          <div class="cluster-cat">
+            <div class="cluster-cat-label">Compute &amp; Separable GPUs</div>
+            <div class="cluster-row">
+              <div class="demo-chip"><span class="dot" style="background:var(--emerald);"></span><span class="tag">CPU</span><span class="val">34%</span><span class="sub">58°C</span></div>
+              <div class="demo-chip"><span class="dot" style="background:var(--amber);"></span><span class="tag">GPU0 RTX</span><span class="val">74%</span><span class="sub">76°C</span></div>
+              <div class="demo-chip"><span class="dot" style="background:var(--violet);"></span><span class="tag">GPU1 iGPU</span><span class="val">12%</span><span class="sub">48°C</span></div>
+              <div class="demo-chip optional"><span class="dot" style="background:var(--violet);"></span><span class="tag">VRAM</span><span class="val">5.4G</span><span class="sub">68%</span></div>
+            </div>
+          </div>
+          <div class="cluster-cat">
+            <div class="cluster-cat-label">Memory &amp; Per-Drive Storage</div>
+            <div class="cluster-row">
+              <div class="demo-chip"><span class="dot" style="background:var(--emerald);"></span><span class="tag">RAM</span><span class="val">62%</span><span class="sub">19.8G</span></div>
+              <div class="demo-chip"><span class="dot" style="background:var(--sky);"></span><span class="tag">Disk C:</span><span class="val">312G</span><span class="sub">free</span></div>
+              <div class="demo-chip"><span class="dot" style="background:var(--emerald);"></span><span class="tag">Disk D:</span><span class="val">1.4T</span><span class="sub">free</span></div>
+              <div class="demo-chip optional"><span class="dot" style="background:var(--text-muted);"></span><span class="tag">Disk E:</span><span class="val">480G</span><span class="sub">USB</span></div>
+            </div>
+          </div>
+          <div class="cluster-cat">
+            <div class="cluster-cat-label">Network Upload / Download — All Drivers</div>
+            <div class="cluster-row">
+              <div class="demo-chip"><span class="dot" style="background:var(--cyan);"></span><span class="tag">ETH</span><span class="val" style="color:#86efac;">↓48.5</span><span class="val" style="color:#67e8f9;">↑6.2M</span></div>
+              <div class="demo-chip"><span class="dot" style="background:var(--cyan);"></span><span class="tag">Wi-Fi 6E</span><span class="val" style="color:#86efac;">↓1.2</span><span class="val" style="color:#67e8f9;">↑0.3M</span></div>
+              <div class="demo-chip optional"><span class="dot" style="background:var(--text-muted);"></span><span class="tag">WSL/VPN</span><span class="val">↓0.0</span><span class="sub">↑0.0M</span></div>
+            </div>
+          </div>
+          <div class="cluster-cat">
+            <div class="cluster-cat-label">Battery &amp; Gaming Extras</div>
+            <div class="cluster-row">
+              <div class="demo-chip"><span class="dot" style="background:var(--emerald);"></span><span class="tag">BAT</span><span class="val">84%</span><span class="sub">+35W</span></div>
+              <div class="demo-chip"><span class="dot" style="background:var(--sky);"></span><span class="tag">PING</span><span class="val">14ms</span></div>
+              <div class="demo-chip optional"><span class="dot" style="background:var(--sky);"></span><span class="tag">NVMe</span><span class="val">43°C</span></div>
+              <div class="demo-chip optional"><span class="dot" style="background:var(--amber);"></span><span class="tag">FPS</span><span class="val">120</span><span class="sub">8.3ms</span></div>
+            </div>
+          </div>
+          <div style="font-size:9.5px;color:var(--text-muted);border-top:1px solid rgba(255,255,255,0.07);padding-top:8px;">
+            Each profile keeps its own separate widget checklist, edge position, size, opacity &amp; Ghost setting.
+          </div>
+        </div>
+      </div>
+
+      <div class="sc-card">
+        <div>
+          <div class="sc-title">C · Auto-Switch: Fullscreen ↔ Desktop</div>
+          <div class="sc-sub">Separate layout when a fullscreen app/game runs</div>
+        </div>
+        <div class="sc-stage" style="justify-content:space-between;">
+          <div class="dock-strip-box">
+            <div class="dock-box-label" style="color:#ddd6fe;"><span>Fullscreen Detected</span><span>Ghost ON · 68%</span></div>
+            <div class="game-bar-demo">
+              <span class="gb-pill"><span class="dot" style="background:var(--amber);"></span>120 FPS</span>
+              <span class="gb-pill"><span class="dot" style="background:var(--emerald);"></span>34%</span>
+              <span class="gb-pill"><span class="dot" style="background:var(--amber);"></span>RTX 76°</span>
+              <span class="gb-pill"><span class="dot" style="background:var(--violet);"></span>5.4G</span>
+              <span class="gb-pill"><span class="dot" style="background:var(--emerald);"></span>62%</span>
+              <span class="gb-pill"><span class="dot" style="background:var(--sky);"></span>14ms</span>
+            </div>
+            <div style="font-size:9px;color:#c4b5fd;margin-top:6px;">Option: Hide completely for movies / presentations</div>
+          </div>
+
+          <div class="dual-edge-demo">
+            <div class="edge-bezel-mini">
+              <div class="dock-box-label" style="color:#a5f3fc;">Desktop</div>
+              <div class="bezel-line-r"></div>
+              <div class="mini-rail-demo">
+                <div class="mr-dot" style="border-color:var(--emerald);">34%</div>
+                <div class="mr-dot" style="border-color:var(--amber);">76°</div>
+                <div class="mr-dot" style="border-color:var(--emerald);">62%</div>
+                <div class="mr-dot" style="border-color:var(--sky);">312G</div>
+              </div>
+            </div>
+            <div class="edge-bezel-mini">
+              <div class="dock-box-label" style="color:#fca5a5;">Alert: RTX</div>
+              <div class="bezel-line-r red"></div>
+              <div class="mini-rail-demo">
+                <div class="mr-dot" style="border-color:var(--emerald);">34%</div>
+                <div class="mr-dot alert">86°</div>
+                <div class="mr-dot" style="border-color:var(--violet);">48°</div>
+                <div class="mr-dot" style="border-color:var(--emerald);">62%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="scale-callout">Desktop 30px (10 Widgets) →</div>
+
+    <!-- Interactive Toolbar -->
+    <div class="proto-toolbar" role="toolbar" aria-label="Prototype Controls">
+      <div class="proto-brand"><span class="proto-dot"></span><span>EdgeGauge</span></div>
+      <div class="tb-group">
+        <button class="tb-btn active" id="btnViewOrb" type="button">1. Rail</button>
+        <button class="tb-btn" id="btnViewFlyout" type="button">2. Full Widget</button>
+        <button class="tb-btn" id="btnViewMain" type="button">3. Main Program</button>
+      </div>
+      <div class="tb-sep"></div>
+      <div class="tb-group">
+        <button class="tb-btn" id="btnSimFs" type="button">Simulate Fullscreen</button>
+        <button class="tb-btn" id="btnStyle" type="button">Style: Micro Orb</button>
+        <button class="tb-btn" id="btnPeek" type="button">Peek</button>
+        <button class="tb-btn" id="btnAlert" type="button">Alert RTX</button>
+        <button class="tb-btn" id="btnGhost" type="button">Ghost</button>
+      </div>
+    </div>
+
+    <div class="ghost-banner">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></svg>
+      Ghost Click-Through Active (WS_EX_TRANSPARENT · Hold Alt to Interact)
+    </div>
+
+    <div class="profile-toast" id="profileToast"></div>
+
+    <!-- 1. Live Multi-Widget Rail -->
+    <div class="widget-rail edge-right" id="widgetRail" role="region" aria-label="EdgeGauge Floating Rail"></div>
+
+    <!-- 2. Full Widget Flyout -->
+    <aside class="flyout edge-right" id="flyoutPanel" aria-label="EdgeGauge Full Telemetry Panel">
+      <div class="fly-header">
+        <div class="fly-brand">
+          <span class="proto-dot"></span>
+          <span>EdgeGauge</span>
+          <span class="live-badge">LIVE</span>
+        </div>
+        <div class="fly-badges">
+          <span class="hdr-pill prof-desktop" id="flyProfilePill">Desktop (Auto)</span>
+          <span class="hdr-pill" id="flyCountPill">10 Widgets</span>
+          <span class="hdr-pill bat">BAT 84% · +35W</span>
+        </div>
+      </div>
+
+      <div class="thermals-row">
+        <div class="mini-gauge">
+          <div class="mini-ring">
+            <svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3.5"/><circle cx="23" cy="23" r="19" fill="none" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="78.8"/></svg>
+            <span class="mini-ring-val">34%</span>
+          </div>
+          <span class="mini-label">CPU</span>
+          <span class="mini-sub">58°C</span>
+        </div>
+        <div class="mini-gauge">
+          <div class="mini-ring">
+            <svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3.5"/><circle id="flyGpu0Arc" cx="23" cy="23" r="19" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="31.0"/></svg>
+            <span class="mini-ring-val" id="flyGpu0Load">74%</span>
+          </div>
+          <span class="mini-label">GPU0 · RTX</span>
+          <span class="mini-sub" id="flyGpu0Temp">76°C · VRAM 5.4G</span>
+        </div>
+        <div class="mini-gauge">
+          <div class="mini-ring">
+            <svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3.5"/><circle cx="23" cy="23" r="19" fill="none" stroke="#a78bfa" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="105.0"/></svg>
+            <span class="mini-ring-val">12%</span>
+          </div>
+          <span class="mini-label">GPU1 · iGPU</span>
+          <span class="mini-sub">48°C · Shared</span>
+        </div>
+      </div>
+
+      <div class="fly-card">
+        <div class="card-top"><span class="card-title">Memory · RAM</span><span class="card-metric">19.8 / 32.0 GB · 62%</span></div>
+        <div class="bar-track"><div class="bar-fill bar-emerald" style="width:62%;"></div></div>
+        <div class="proc-list">
+          <div class="proc-pill"><span>chrome</span><span>4.2G</span></div>
+          <div class="proc-pill"><span>code</span><span>2.1G</span></div>
+          <div class="proc-pill"><span>rust-anlz</span><span>1.4G</span></div>
+        </div>
+      </div>
+
+      <div class="fly-card">
+        <div class="card-top"><span class="card-title">Network · All Drivers</span><span class="card-metric" style="color:#67e8f9;" id="flyNetTotal">↓ 49.7 · ↑ 6.5 MB/s</span></div>
+        <svg class="sparkline-svg" viewBox="0 0 380 50" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="downArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22c55e" stop-opacity="0.34"/><stop offset="100%" stop-color="#22c55e" stop-opacity="0"/></linearGradient>
+            <linearGradient id="upArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#06b6d4" stop-opacity="0.28"/><stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/></linearGradient>
+          </defs>
+          <path id="downAreaPath" fill="url(#downArea)" d=""/>
+          <path id="downLinePath" fill="none" stroke="#22c55e" stroke-width="2" stroke-linejoin="round" d=""/>
+          <path id="upAreaPath" fill="url(#upArea)" d=""/>
+          <path id="upLinePath" fill="none" stroke="#06b6d4" stroke-width="1.8" stroke-linejoin="round" d=""/>
+        </svg>
+        <div class="driver-list">
+          <div class="driver-row"><span class="drv-name"><span class="drv-dot" style="background:var(--emerald);"></span>Ethernet 2.5GbE</span><span class="drv-spd" style="color:#86efac;" id="drvEthDown">↓ 48.5 MB/s</span><span class="drv-spd" style="color:#67e8f9;" id="drvEthUp">↑ 6.2 MB/s</span><span class="pin-tag on" id="pinNetEth">Pinned</span></div>
+          <div class="driver-row"><span class="drv-name"><span class="drv-dot" style="background:var(--cyan);"></span>Wi-Fi 6E Adapter</span><span class="drv-spd" style="color:#86efac;">↓ 1.2 MB/s</span><span class="drv-spd" style="color:#67e8f9;">↑ 0.3 MB/s</span><span class="pin-tag on" id="pinNetWifi">Pinned</span></div>
+          <div class="driver-row"><span class="drv-name"><span class="drv-dot" style="background:var(--text-muted);"></span>WSL / VPN Virtual</span><span class="drv-spd" style="color:var(--text-muted);">↓ 0.0 MB/s</span><span class="drv-spd" style="color:var(--text-muted);">↑ 0.0 MB/s</span><span class="pin-tag off" id="pinNetVpn">Hidden</span></div>
+        </div>
+      </div>
+
+      <div class="fly-card">
+        <div class="card-top"><span class="card-title">Storage · Per-Drive Free</span><span class="card-metric">NVMe 43°C · Ping 14ms</span></div>
+        <div class="drive-row">
+          <div class="drive-meta"><strong>C: NVMe <span class="pin-tag on" id="pinDiskC">Pinned</span></strong><span class="val">312 GB Free / 1 TB · 43°C</span></div>
+          <div class="bar-track"><div class="bar-fill bar-cyan" style="width:69%;"></div></div>
+        </div>
+        <div class="drive-row">
+          <div class="drive-meta"><strong>D: Data <span class="pin-tag on" id="pinDiskD">Pinned</span></strong><span class="val">1.4 TB Free / 2 TB · 37°C</span></div>
+          <div class="bar-track"><div class="bar-fill bar-emerald" style="width:30%;"></div></div>
+        </div>
+      </div>
+
+      <div class="fly-footer">
+        <button class="fly-action" id="flyGhostBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 10h.01M15 10h.01M12 2a8 8 0 0 0-8 8v12l3-3 2.5 2.5L12 19l2.5 2.5L17 19l3 3V10a8 8 0 0 0-8-8z"/></svg>Ghost</button>
+        <button class="fly-action" id="flyPeekBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M15 3v18"/></svg>Peek Rail</button>
+        <button class="fly-action" id="flyLockBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Lock Edge</button>
+        <button class="fly-action" id="flySettingsBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</button>
+      </div>
+    </aside>
+
+    <!-- 3. Main Program (Dual-Profile Control Center) -->
+    <section class="main-window" id="mainWindow" aria-label="EdgeGauge Control Center">
+      <div class="win-titlebar">
+        <div class="win-title-left"><span class="proto-dot"></span><span>EdgeGauge</span><span class="sub">Dual-Profile Control Center</span></div>
+        <div class="win-title-right">
+          <span class="self-usage-pill">Zero-Admin UI · 0.1% CPU · 74 MB RAM</span>
+          <div class="win-controls">
+            <button class="win-ctrl-btn" id="winMinBtn" type="button" aria-label="Minimize"><svg width="11" height="11" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="6" x2="10" y2="6"/></svg></button>
+            <button class="win-ctrl-btn close" id="winCloseBtn" type="button" aria-label="Close"><svg width="11" height="11" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.5"><line x1="2.5" y1="2.5" x2="9.5" y2="9.5"/><line x1="9.5" y1="2.5" x2="2.5" y2="9.5"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="win-body">
+        <nav class="win-sidebar" aria-label="Settings Navigation">
+          <button class="nav-item" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview</button>
+          <button class="nav-item active" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></svg>Profiles &amp; Layout</button>
+          <button class="nav-item" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="4"/><circle cx="16" cy="8" r="4"/><circle cx="8" cy="16" r="4"/><circle cx="16" cy="16" r="4"/></svg>Widgets Catalog</button>
+          <button class="nav-item" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>Sensors &amp; Service</button>
+          <button class="nav-item" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10M18.36 6.64a9 9 0 1 1-12.73 0"/></svg>Startup &amp; Tray</button>
+          <div class="sidebar-footer">v0.3.0 · Windows 10/11 · Tauri v2</div>
+        </nav>
+
+        <div class="win-content">
+          <!-- Dual-Profile Switcher Bar -->
+          <div class="profile-bar">
+            <button class="prof-tab" id="tabDesktop" type="button">
+              <span class="prof-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>
+              <div>
+                <div class="prof-name">Desktop Profile <span class="prof-live-dot" id="liveDotDesktop">Default</span></div>
+                <div class="prof-summary" id="sumDesktop">Right Rail · Micro Orb 30px · 10 Active</div>
+              </div>
+            </button>
+
+            <button class="prof-tab" id="tabFullscreen" type="button">
+              <span class="prof-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></span>
+              <div>
+                <div class="prof-name">Fullscreen Profile <span class="prof-live-dot" id="liveDotFs" style="display:none;background:rgba(167,139,250,0.28);color:#ede9fe;">Editing</span></div>
+                <div class="prof-summary" id="sumFullscreen">Top Bar · Game Chip 22px · 6 Active · Ghost</div>
+              </div>
+            </button>
+
+            <div class="prof-bar-actions">
+              <div class="auto-row"><span>Auto-Switch</span><button class="switch on" id="swAutoFs" type="button" role="switch" aria-checked="true"></button></div>
+              <button class="action-mode-btn" id="btnProfileAction" type="button">Mode: Switch Preset</button>
+            </div>
+          </div>
+
+          <!-- Left Card: Profile Appearance -->
+          <div class="panel-card">
+            <h2 class="panel-heading">
+              <span>Appearance &amp; Dock Edge</span>
+              <span class="badge-edit" id="editingBadgeLeft">Fullscreen</span>
+            </h2>
+
+            <div class="mini-cluster-box" id="miniClusterPreview"></div>
+
+            <div class="seg-pills" id="styleSelector">
+              <button class="seg-pill" data-style="orb" type="button">Micro Orb</button>
+              <button class="seg-pill" data-style="chip" type="button">Game Chip</button>
+              <button class="seg-pill" data-style="liquid" type="button">Liquid Mini</button>
+            </div>
+
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>Widget Size (24–62 px)</span><strong id="sizeLabel">22 px</strong></div>
+              <input id="sizeRange" type="range" min="24" max="62" value="30" />
+            </div>
+
+            <div class="ctrl-row">
+              <div class="ctrl-label"><span>Idle Opacity</span><strong id="opacityLabel">68%</strong></div>
+              <input id="opacityRange" type="range" min="35" max="100" value="68" />
+            </div>
+
+            <div class="ctrl-row" style="margin-bottom:0;">
+              <div class="ctrl-label"><span>Dock Edge &amp; Layout</span><strong id="edgeLabel">Top Game-Bar</strong></div>
+              <div class="edge-grid">
+                <button class="edge-btn" data-edge-ctrl="left" type="button">Left</button>
+                <button class="edge-btn" data-edge-ctrl="right" type="button">Right</button>
+                <button class="edge-btn" data-edge-ctrl="top" type="button">Top Bar</button>
+                <button class="edge-btn" data-edge-ctrl="bottom" type="button">Bottom</button>
+              </div>
+            </div>
+
+            <div class="prof-switches">
+              <div class="t-row"><span>Peek Half-Hide</span><button class="switch" id="swProfPeek" type="button" role="switch" aria-checked="false"></button></div>
+              <div class="t-row"><span>Auto-Ghost</span><button class="switch on" id="swProfGhost" type="button" role="switch" aria-checked="true"></button></div>
+              <div class="t-row"><span>Poll: <strong id="pollLabel" style="font-family:var(--font-mono);">1.5s</strong></span><button class="switch on" id="swProfEco" type="button" role="switch" aria-checked="true"></button></div>
+              <div class="t-row"><span>Hide on Movie</span><button class="switch on" id="swMovieHide" type="button" role="switch" aria-checked="true"></button></div>
+            </div>
+          </div>
+
+          <!-- Right Card: Independent Widget Checklist for Selected Profile -->
+          <div class="panel-card">
+            <h2 class="panel-heading">
+              <span>Widgets in This Profile</span>
+              <span class="badge-edit" id="activeCountBadge">6 Active</span>
+            </h2>
+            <div id="widgetToggleManager"></div>
+          </div>
+
+          <!-- Bottom Full-Width Card -->
+          <div class="panel-card full">
+            <div class="bottom-grid">
+              <div>
+                <h2 class="panel-heading" style="margin-bottom:7px;">Fullscreen Detection &amp; Alert Override</h2>
+                <div class="detect-note">
+                  Auto-detects Exclusive / Borderless Fullscreen via <strong style="color:#e2e8f0;">SHQueryUserNotificationState</strong> + foreground <strong style="color:#e2e8f0;">rcMonitor</strong> check (250ms debounce) — switches smoothly on launch &amp; restores Desktop Profile on Alt+Tab or exit.
+                </div>
+                <div class="badges-row">
+                  <span class="threshold-badge"><span class="dot" style="background:var(--coral);"></span>GPU &gt; 85°C</span>
+                  <span class="threshold-badge"><span class="dot" style="background:var(--amber);"></span>Battery &lt; 20%</span>
+                  <span class="threshold-badge"><span class="dot" style="background:var(--sky);"></span>Disk &gt; 90%</span>
+                  <span class="threshold-badge"><span class="dot" style="background:var(--cyan);"></span>Ping &gt; 100ms</span>
+                </div>
+              </div>
+              <div>
+                <h2 class="panel-heading" style="margin-bottom:7px;">Split-Privilege Windows Sensor Engine</h2>
+                <div class="tier-stack">
+                  <div class="tier-pill connected">
+                    <span class="dot" style="background:var(--emerald);box-shadow:0 0 8px var(--emerald);"></span>
+                    <div>Tier 1 Zero-Admin (UI Process)<span class="tier-sub">sysinfo + NVML + DXGI/PDH + NICs + Battery + ICMP Ping + HotKey</span></div>
+                  </div>
+                  <div class="tier-pill optional">
+                    <span class="dot" style="background:var(--sky);"></span>
+                    <div>Tier 2 Optional Service (One-Time UAC)<span class="tier-sub">edgegauge-sensor-svc · Named Pipe · PawnIO CPU Temp / NVMe / ETW FPS</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="proto-hint">กดปุ่ม <strong>Simulate Fullscreen</strong> ด้านบนเพื่อดูการสลับอัตโนมัติระหว่าง Desktop (Right 30px · 10 ตัว) ↔ Fullscreen (Top Game-Bar 22px · 6 ตัว · Ghost)</div>
+
+    <div class="taskbar" aria-hidden="true">
+      <div class="taskbar-center">
+        <div class="tb-app-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg></div>
+        <div class="tb-app-icon edgegauge" id="taskbarEdgeGauge"><span class="proto-dot"></span></div>
+      </div>
+      <div class="taskbar-tray"><div class="tray-orb"></div><span id="clockText">22:17</span></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const WIDGET_CATALOG = [
+        { id: "cpu",      cat: "Compute & Separable GPUs", label: "CPU Load",      tag: "CPU", orbVal: "34%",  chipVal: "34%",         mgrVal: "34% · 58°C", pct: 34, color: "#22c55e" },
+        { id: "gpu0",     cat: "Compute & Separable GPUs", label: "GPU0 · RTX",    tag: "RTX", orbVal: "76°",  chipVal: "76°C",        mgrVal: "74% · 76°C", pct: 76, color: "#f59e0b" },
+        { id: "gpu1",     cat: "Compute & Separable GPUs", label: "GPU1 · iGPU",   tag: "iGP", orbVal: "48°",  chipVal: "48°C",        mgrVal: "12% · 48°C", pct: 48, color: "#a78bfa" },
+        { id: "vram",     cat: "Compute & Separable GPUs", label: "VRAM (dGPU)",   tag: "VRM", orbVal: "68%",  chipVal: "5.4G",        mgrVal: "5.4G / 8G",  pct: 68, color: "#a78bfa" },
+
+        { id: "ram",      cat: "Memory & Per-Drive Storage", label: "RAM Usage",    tag: "RAM", orbVal: "62%",  chipVal: "62%",         mgrVal: "19.8 / 32G", pct: 62, color: "#22c55e" },
+        { id: "disk_c",   cat: "Memory & Per-Drive Storage", label: "Disk C: Free", tag: "C:",  orbVal: "312G", chipVal: "312G",        mgrVal: "312G free",  pct: 69, color: "#38bdf8" },
+        { id: "disk_d",   cat: "Memory & Per-Drive Storage", label: "Disk D: Free", tag: "D:",  orbVal: "1.4T", chipVal: "1.4T",        mgrVal: "1.4T free",  pct: 30, color: "#22c55e" },
+        { id: "disk_e",   cat: "Memory & Per-Drive Storage", label: "Disk E: USB",  tag: "E:",  orbVal: "480G", chipVal: "480G",        mgrVal: "480G free",  pct: 52, color: "#94a3b8" },
+
+        { id: "net_eth",  cat: "Network Upload / Download (All Drivers)", label: "Ethernet 2.5G", tag: "ETH", orbVal: "49M",  chipVal: "↓48.5 ↑6.2M", mgrVal: "↓48.5 ↑6.2", pct: 65, color: "#06b6d4" },
+        { id: "net_wifi", cat: "Network Upload / Download (All Drivers)", label: "Wi-Fi 6E",      tag: "WiF", orbVal: "1.2M", chipVal: "↓1.2 ↑0.3M",  mgrVal: "↓1.2 ↑0.3",  pct: 18, color: "#06b6d4" },
+        { id: "net_vpn",  cat: "Network Upload / Download (All Drivers)", label: "WSL / VPN",     tag: "VPN", orbVal: "0.0M", chipVal: "↓0.0 ↑0.0M",  mgrVal: "↓0.0 ↑0.0",  pct: 2,  color: "#64748b" },
+
+        { id: "battery",  cat: "Battery & Gaming Extras", label: "Battery",       tag: "BAT", orbVal: "84%",  chipVal: "84% +35W",    mgrVal: "84% · +35W", pct: 84, color: "#22c55e" },
+        { id: "ping",     cat: "Battery & Gaming Extras", label: "Ping Latency",  tag: "PNG", orbVal: "14ms", chipVal: "14ms",        mgrVal: "14ms",       pct: 22, color: "#38bdf8" },
+        { id: "nvme",     cat: "Battery & Gaming Extras", label: "NVMe SSD Temp", tag: "SSD", orbVal: "43°",  chipVal: "43°C",        mgrVal: "43°C",       pct: 48, color: "#38bdf8" },
+        { id: "fps",      cat: "Battery & Gaming Extras", label: "FPS Counter",   tag: "FPS", orbVal: "120",  chipVal: "120 FPS",     mgrVal: "120 · 8.3ms",pct: 80, color: "#f59e0b" },
+      ];
+
+      const state = {
+        flyoutOpen: false,
+        mainOpen: false,
+        alert: false,
+        locked: false,
+        autoSwitchFullscreen: true,
+        isFullscreenSim: false,
+        editingProfile: "desktop",
+        profiles: {
+          desktop: {
+            label: "Desktop",
+            action: "show", // show | hide
+            style: "orb",
+            size: 30,
+            opacity: 0.86,
+            edge: "right",
+            peek: false,
+            ghost: false,
+            eco: false,
+            widgets: new Set(["cpu", "gpu0", "gpu1", "ram", "disk_c", "disk_d", "net_eth", "net_wifi", "battery", "ping"]),
+          },
+          fullscreen: {
+            label: "Fullscreen",
+            action: "show", // show | hide
+            style: "chip",
+            size: 24,
+            opacity: 0.68,
+            edge: "top",
+            peek: false,
+            ghost: true,
+            eco: true,
+            widgets: new Set(["fps", "cpu", "gpu0", "vram", "ram", "ping"]),
+          },
+        },
+      };
+
+      const EDGE_SHORT = { left: "Left Rail", right: "Right Rail", top: "Top Bar", bottom: "Bottom Bar" };
+      const STYLE_SHORT = { orb: "Micro Orb", chip: "Game Chip", liquid: "Liquid Mini" };
+
+      const desktop = document.getElementById("desktop");
+      const widgetRail = document.getElementById("widgetRail");
+      const flyout = document.getElementById("flyoutPanel");
+      const mainWindow = document.getElementById("mainWindow");
+      const toast = document.getElementById("profileToast");
+      let toastTimer = null;
+
+      function getActiveRuntimeKey() {
+        return (state.autoSwitchFullscreen && state.isFullscreenSim) ? "fullscreen" : "desktop";
+      }
+
+      function getRailPreviewKey() {
+        // When user edits inside Main Program, preview that profile immediately on the live rail
+        if (state.mainOpen) return state.editingProfile;
+        return getActiveRuntimeKey();
+      }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+      }
+
+      function summarize(prof) {
+        if (prof.action === "hide") return "Hidden Completely (Movie / Presentation)";
+        const sizeStr = prof.style === "chip" ? "22px" : `${prof.size}px`;
+        return `${EDGE_SHORT[prof.edge]} · ${STYLE_SHORT[prof.style]} ${sizeStr} · ${prof.widgets.size} Active${prof.ghost ? " · Ghost" : ""}`;
+      }
+
+      function renderRail(profKey) {
+        const prof = state.profiles[profKey];
+        document.documentElement.style.setProperty("--orb-size", prof.size + "px");
+        document.documentElement.style.setProperty("--orb-idle-opacity", String(prof.opacity));
+
+        widgetRail.innerHTML = "";
+        widgetRail.classList.remove("edge-left", "edge-right", "edge-top", "edge-bottom", "style-orb", "style-chip", "style-liquid");
+        widgetRail.classList.add("edge-" + prof.edge, "style-" + prof.style);
+        widgetRail.classList.toggle("peek", prof.peek);
+        widgetRail.classList.toggle("expanded", state.flyoutOpen);
+        widgetRail.classList.toggle("hidden-by-profile", prof.action === "hide");
+
+        const activeWidgets = WIDGET_CATALOG.filter((w) => prof.widgets.has(w.id));
+        const circ = 2 * Math.PI * 13;
+
+        activeWidgets.forEach((w) => {
+          const isGpuAlert = state.alert && w.id === "gpu0";
+          const c = isGpuAlert ? "#ef4444" : w.color;
+          const orbVal = isGpuAlert ? "86°" : w.orbVal;
+          const chipVal = isGpuAlert ? "86°C!" : w.chipVal;
+          const pct = isGpuAlert ? 92 : w.pct;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.title = `${w.label}: ${chipVal}`;
+
+          if (prof.style === "chip") {
+            btn.className = "m-chip" + (isGpuAlert ? " is-alert" : "");
+            btn.innerHTML = `
+              <span style="display:inline-flex;align-items:center;gap:4px;">
+                <span class="m-chip-dot" style="background:${c};"></span>
+                <span class="m-chip-tag">${w.tag}</span>
+              </span>
+              <span class="m-chip-val">${chipVal}</span>
+            `;
+          } else {
+            btn.className = "m-orb" + (isGpuAlert ? " is-alert" : "");
+            const off = (circ * (1 - pct / 100)).toFixed(2);
+            btn.innerHTML = `
+              <div class="wave-clip"><div class="wave-lvl" style="top:${100 - pct}%;"><div class="wave-fill" style="background:${c};"></div></div></div>
+              <svg class="ring" viewBox="0 0 30 30">
+                <circle cx="15" cy="15" r="13" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.2"/>
+                <circle cx="15" cy="15" r="13" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${off}"/>
+              </svg>
+              <div class="m-orb-text"><span class="m-orb-val">${orbVal}</span><span class="m-orb-tag">${w.tag}</span></div>
+            `;
+          }
+
+          btn.addEventListener("click", () => {
+            if (prof.ghost) {
+              showToast("Ghost Mode Active — Hold Alt to click or press Ctrl+Alt+G");
+              return;
+            }
+            state.flyoutOpen = !state.flyoutOpen;
+            render();
+          });
+          widgetRail.appendChild(btn);
+        });
+
+        // Flyout metadata sync
+        const flyProfPill = document.getElementById("flyProfilePill");
+        flyProfPill.textContent = profKey === "fullscreen" ? "Fullscreen (Auto)" : "Desktop (Auto)";
+        flyProfPill.className = "hdr-pill " + (profKey === "fullscreen" ? "prof-fullscreen" : "prof-desktop");
+        document.getElementById("flyCountPill").textContent = `${activeWidgets.length} Widgets`;
+
+        const syncPin = (id, elId) => {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          const on = prof.widgets.has(id);
+          el.className = "pin-tag " + (on ? "on" : "off");
+          el.textContent = on ? "Pinned" : "Hidden";
+        };
+        syncPin("net_eth", "pinNetEth");
+        syncPin("net_wifi", "pinNetWifi");
+        syncPin("net_vpn", "pinNetVpn");
+        syncPin("disk_c", "pinDiskC");
+        syncPin("disk_d", "pinDiskD");
+      }
+
+      function renderMainEditor() {
+        const editKey = state.editingProfile;
+        const prof = state.profiles[editKey];
+
+        // Profile Bar
+        document.getElementById("sumDesktop").textContent = summarize(state.profiles.desktop);
+        document.getElementById("sumFullscreen").textContent = summarize(state.profiles.fullscreen);
+
+        const tabD = document.getElementById("tabDesktop");
+        const tabF = document.getElementById("tabFullscreen");
+        tabD.className = "prof-tab" + (editKey === "desktop" ? " active-desktop" : "");
+        tabF.className = "prof-tab" + (editKey === "fullscreen" ? " active-fullscreen" : "");
+
+        document.getElementById("liveDotDesktop").style.display = editKey === "desktop" ? "inline-flex" : "none";
+        document.getElementById("liveDotDesktop").textContent = getActiveRuntimeKey() === "desktop" ? "Active" : "Editing";
+        document.getElementById("liveDotFs").style.display = editKey === "fullscreen" ? "inline-flex" : "none";
+        document.getElementById("liveDotFs").textContent = getActiveRuntimeKey() === "fullscreen" ? "Active" : "Editing";
+
+        setSwitch(document.getElementById("swAutoFs"), state.autoSwitchFullscreen);
+        const actionBtn = document.getElementById("btnProfileAction");
+        actionBtn.textContent = prof.action === "hide" ? "Mode: Hide All Widgets" : "Mode: Switch Preset";
+        actionBtn.classList.toggle("hide-mode", prof.action === "hide");
+
+        const badgeLeft = document.getElementById("editingBadgeLeft");
+        badgeLeft.textContent = editKey === "fullscreen" ? "Fullscreen Profile" : "Desktop Profile";
+        badgeLeft.className = "badge-edit" + (editKey === "desktop" ? " desktop" : "");
+        const badgeRight = document.getElementById("activeCountBadge");
+        badgeRight.textContent = `${prof.widgets.size} Active`;
+        badgeRight.className = "badge-edit" + (editKey === "desktop" ? " desktop" : "");
+
+        // Mini cluster preview
+        const preview = document.getElementById("miniClusterPreview");
+        preview.innerHTML = "";
+        if (prof.action === "hide") {
+          preview.innerHTML = `<span style="font-family:var(--font-mono);font-size:11px;color:#fde68a;">All Floating Widgets Hidden While Active</span>`;
+        } else {
+          WIDGET_CATALOG.filter((w) => prof.widgets.has(w.id)).slice(0, 7).forEach((w) => {
+            const el = document.createElement("div");
+            if (prof.style === "chip") {
+              el.className = "m-chip";
+              el.innerHTML = `<span class="m-chip-dot" style="background:${w.color};"></span><span class="m-chip-tag">${w.tag}</span><span class="m-chip-val">${w.orbVal}</span>`;
+            } else {
+              el.className = "m-orb";
+              el.style.width = "34px";
+              el.style.height = "34px";
+              el.innerHTML = `<svg class="ring" viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.2"/><circle cx="15" cy="15" r="13" fill="none" stroke="${w.color}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="81.68" stroke-dashoffset="${(81.68 * (1 - w.pct / 100)).toFixed(1)}"/></svg><div class="m-orb-text"><span class="m-orb-val" style="font-size:8.5px;">${w.orbVal}</span><span class="m-orb-tag" style="font-size:6px;">${w.tag}</span></div>`;
+            }
+            preview.appendChild(el);
+          });
+        }
+
+        // Controls bound to selected profile
+        document.querySelectorAll("#styleSelector .seg-pill").forEach((p) => p.classList.toggle("active", p.dataset.style === prof.style));
+        document.querySelectorAll("[data-edge-ctrl]").forEach((b) => b.classList.toggle("active", b.dataset.edgeCtrl === prof.edge));
+        document.getElementById("sizeRange").value = prof.size;
+        document.getElementById("sizeLabel").textContent = prof.style === "chip" ? "22 px (Chip)" : `${prof.size} px`;
+        document.getElementById("opacityRange").value = Math.round(prof.opacity * 100);
+        document.getElementById("opacityLabel").textContent = Math.round(prof.opacity * 100) + "%";
+        document.getElementById("edgeLabel").textContent = EDGE_SHORT[prof.edge];
+
+        setSwitch(document.getElementById("swProfPeek"), prof.peek);
+        setSwitch(document.getElementById("swProfGhost"), prof.ghost);
+        setSwitch(document.getElementById("swProfEco"), prof.eco);
+        document.getElementById("pollLabel").textContent = prof.eco ? "1.5s" : "1.0s";
+
+        // Widget checkboxes bound to selected profile
+        const mgr = document.getElementById("widgetToggleManager");
+        mgr.innerHTML = "";
+        [...new Set(WIDGET_CATALOG.map((w) => w.cat))].forEach((cat) => {
+          const grp = document.createElement("div");
+          grp.className = "cat-group";
+          grp.innerHTML = `<div class="cat-label">${cat}</div>`;
+          const grid = document.createElement("div");
+          grid.className = "widget-chip-grid";
+          WIDGET_CATALOG.filter((w) => w.cat === cat).forEach((w) => {
+            const isOn = prof.widgets.has(w.id);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "w-toggle" + (isOn ? " on" : "");
+            btn.innerHTML = `
+              <span class="wt-left">
+                <span class="wt-check">${isOn ? '<svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M2 6l3 3 5-6"/></svg>' : ""}</span>
+                <span class="dot" style="background:${w.color};"></span>
+                <span>${w.label}</span>
+              </span>
+              <span class="wt-val">${w.mgrVal}</span>
+            `;
+            btn.addEventListener("click", () => {
+              if (isOn && prof.widgets.size <= 1) return;
+              if (isOn) prof.widgets.delete(w.id); else prof.widgets.add(w.id);
+              render();
+            });
+            grid.appendChild(btn);
+          });
+          grp.appendChild(grid);
+          mgr.appendChild(grp);
+        });
+      }
+
+      function setSwitch(el, on) {
+        if (!el) return;
+        el.classList.toggle("on", on);
+        el.setAttribute("aria-checked", String(on));
+      }
+
+      function render() {
+        const railKey = getRailPreviewKey();
+        const railProf = state.profiles[railKey];
+
+        desktop.classList.toggle("is-ghost", railProf.ghost);
+        desktop.classList.toggle("is-fullscreen-sim", state.isFullscreenSim);
+
+        flyout.classList.remove("edge-left", "edge-right", "edge-top", "edge-bottom", "chip-offset");
+        flyout.classList.add("edge-" + railProf.edge);
+        if (railProf.style === "chip") flyout.classList.add("chip-offset");
+        flyout.classList.toggle("open", state.flyoutOpen);
+        mainWindow.classList.toggle("open", state.mainOpen);
+
+        document.getElementById("btnViewOrb").classList.toggle("active", !state.flyoutOpen && !state.mainOpen);
+        document.getElementById("btnViewFlyout").classList.toggle("active", state.flyoutOpen);
+        document.getElementById("btnViewMain").classList.toggle("active", state.mainOpen);
+        document.getElementById("btnSimFs").classList.toggle("fs-active", state.isFullscreenSim);
+        document.getElementById("btnSimFs").textContent = state.isFullscreenSim ? "Exit Fullscreen" : "Simulate Fullscreen";
+        document.getElementById("btnStyle").textContent = "Style: " + STYLE_SHORT[railProf.style];
+        document.getElementById("btnPeek").classList.toggle("active", railProf.peek);
+        document.getElementById("btnAlert").classList.toggle("alert-active", state.alert);
+        document.getElementById("btnGhost").classList.toggle("ghost-active", railProf.ghost);
+
+        document.getElementById("flyGhostBtn").classList.toggle("active", railProf.ghost);
+        document.getElementById("flyPeekBtn").classList.toggle("active", railProf.peek);
+        document.getElementById("flyLockBtn").classList.toggle("active", state.locked);
+
+        const g0Arc = document.getElementById("flyGpu0Arc");
+        const g0Temp = document.getElementById("flyGpu0Temp");
+        const g0Load = document.getElementById("flyGpu0Load");
+        if (state.alert) {
+          g0Arc.setAttribute("stroke", "#ef4444"); g0Arc.setAttribute("stroke-dashoffset", "6.0");
+          g0Temp.textContent = "86°C · VRAM 6.9G"; g0Temp.style.color = "#fca5a5"; g0Load.textContent = "96%";
+        } else {
+          g0Arc.setAttribute("stroke", "#f59e0b"); g0Arc.setAttribute("stroke-dashoffset", "31.0");
+          g0Temp.textContent = "76°C · VRAM 5.4G"; g0Temp.style.color = ""; g0Load.textContent = "74%";
+        }
+
+        renderRail(railKey);
+        renderMainEditor();
+      }
+
+      // Sparkline
+      const downData = [28, 34, 31, 43, 39, 46, 52, 49, 44, 58, 54, 48, 50, 46, 55, 62, 57, 49, 48, 49];
+      const upData   = [4,  5,  4,  7,  6,  8,  9,  7,  6,  9,  8,  6,  7,  5,  8,  10, 9,  7,  6,  6];
+      function buildSpark(arr, max, w, h) {
+        const step = w / (arr.length - 1);
+        const pts = arr.map((v, i) => [i * step, h - (v / max) * (h - 6) - 3]);
+        const line = pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+        return { line, area: line + ` L${w},${h} L0,${h} Z` };
+      }
+      function updateSpark() {
+        const d = buildSpark(downData, 75, 380, 50);
+        const u = buildSpark(upData, 75, 380, 50);
+        document.getElementById("downLinePath").setAttribute("d", d.line);
+        document.getElementById("downAreaPath").setAttribute("d", d.area);
+        document.getElementById("upLinePath").setAttribute("d", u.line);
+        document.getElementById("upAreaPath").setAttribute("d", u.area);
+        const ethD = downData[downData.length - 1];
+        const ethU = upData[upData.length - 1];
+        document.getElementById("drvEthDown").textContent = `↓ ${ethD.toFixed(1)} MB/s`;
+        document.getElementById("drvEthUp").textContent = `↑ ${ethU.toFixed(1)} MB/s`;
+        document.getElementById("flyNetTotal").textContent = `↓ ${(ethD + 1.2).toFixed(1)} · ↑ ${(ethU + 0.3).toFixed(1)} MB/s`;
+      }
+      updateSpark();
+
+      const params = new URLSearchParams(window.location.search);
+      const shot = params.get("shot");
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reducedMotion && !shot) {
+        setInterval(() => {
+          downData.shift(); downData.push(Number(Math.max(18, Math.min(66, downData[downData.length - 1] + (Math.random() - 0.48) * 10)).toFixed(1)));
+          upData.shift(); upData.push(Number(Math.max(2, Math.min(16, upData[upData.length - 1] + (Math.random() - 0.5) * 3)).toFixed(1)));
+          updateSpark();
+        }, 1600);
+      }
+
+      // Wire toolbar
+      document.getElementById("btnViewOrb").addEventListener("click", () => { state.flyoutOpen = false; state.mainOpen = false; render(); });
+      document.getElementById("btnViewFlyout").addEventListener("click", () => { state.flyoutOpen = !state.flyoutOpen; render(); });
+      document.getElementById("btnViewMain").addEventListener("click", () => { state.mainOpen = !state.mainOpen; render(); });
+      document.getElementById("btnSimFs").addEventListener("click", () => {
+        state.isFullscreenSim = !state.isFullscreenSim;
+        if (state.autoSwitchFullscreen) {
+          state.editingProfile = state.isFullscreenSim ? "fullscreen" : "desktop";
+          state.flyoutOpen = false;
+          showToast(state.isFullscreenSim
+            ? 'Fullscreen Detected → Auto-switched to "Fullscreen Profile"'
+            : 'Returned to Desktop → Restored "Desktop Profile"');
+        }
+        render();
+      });
+      document.getElementById("btnStyle").addEventListener("click", () => {
+        const p = state.profiles[getRailPreviewKey()];
+        const order = ["orb", "chip", "liquid"];
+        p.style = order[(order.indexOf(p.style) + 1) % order.length];
+        render();
+      });
+      document.getElementById("btnPeek").addEventListener("click", () => { const p = state.profiles[getRailPreviewKey()]; p.peek = !p.peek; render(); });
+      document.getElementById("btnAlert").addEventListener("click", () => { state.alert = !state.alert; render(); });
+      document.getElementById("btnGhost").addEventListener("click", () => { const p = state.profiles[getRailPreviewKey()]; p.ghost = !p.ghost; if (p.ghost) state.flyoutOpen = false; render(); });
+
+      // Wire Dual-Profile tabs & controls
+      document.getElementById("tabDesktop").addEventListener("click", () => { state.editingProfile = "desktop"; render(); });
+      document.getElementById("tabFullscreen").addEventListener("click", () => { state.editingProfile = "fullscreen"; render(); });
+      document.getElementById("swAutoFs").addEventListener("click", () => { state.autoSwitchFullscreen = !state.autoSwitchFullscreen; render(); });
+      document.getElementById("btnProfileAction").addEventListener("click", () => {
+        const p = state.profiles[state.editingProfile];
+        p.action = p.action === "show" ? "hide" : "show";
+        render();
+      });
+
+      document.querySelectorAll("#styleSelector .seg-pill").forEach((el) => {
+        el.addEventListener("click", () => { state.profiles[state.editingProfile].style = el.dataset.style; render(); });
+      });
+      document.querySelectorAll("[data-edge-ctrl]").forEach((el) => {
+        el.addEventListener("click", () => { state.profiles[state.editingProfile].edge = el.dataset.edgeCtrl; render(); });
+      });
+      document.getElementById("sizeRange").addEventListener("input", (e) => { state.profiles[state.editingProfile].size = Number(e.target.value); render(); });
+      document.getElementById("opacityRange").addEventListener("input", (e) => { state.profiles[state.editingProfile].opacity = Number(e.target.value) / 100; render(); });
+      document.getElementById("swProfPeek").addEventListener("click", () => { const p = state.profiles[state.editingProfile]; p.peek = !p.peek; render(); });
+      document.getElementById("swProfGhost").addEventListener("click", () => { const p = state.profiles[state.editingProfile]; p.ghost = !p.ghost; render(); });
+      document.getElementById("swProfEco").addEventListener("click", () => { const p = state.profiles[state.editingProfile]; p.eco = !p.eco; render(); });
+      document.getElementById("swMovieHide").addEventListener("click", (e) => setSwitch(e.currentTarget, !e.currentTarget.classList.contains("on")));
+
+      // Flyout actions
+      document.getElementById("flyGhostBtn").addEventListener("click", () => { const p = state.profiles[getRailPreviewKey()]; p.ghost = !p.ghost; if (p.ghost) state.flyoutOpen = false; render(); });
+      document.getElementById("flyPeekBtn").addEventListener("click", () => { const p = state.profiles[getRailPreviewKey()]; p.peek = !p.peek; render(); });
+      document.getElementById("flyLockBtn").addEventListener("click", () => { state.locked = !state.locked; render(); });
+      document.getElementById("flySettingsBtn").addEventListener("click", () => { state.mainOpen = true; render(); });
+      document.getElementById("winCloseBtn").addEventListener("click", () => { state.mainOpen = false; render(); });
+      document.getElementById("winMinBtn").addEventListener("click", () => { state.mainOpen = false; render(); });
+      document.getElementById("taskbarEdgeGauge").addEventListener("click", () => { state.mainOpen = !state.mainOpen; render(); });
+
+      document.querySelectorAll(".nav-item").forEach((item) => {
+        item.addEventListener("click", () => {
+          document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+          item.classList.add("active");
+        });
+      });
+
+      // Screenshot showcase modes
+      if (shot === "floating" || shot === "full" || shot === "main") {
+        document.body.classList.add("is-shot", "shot-" + shot);
+        const sub = document.getElementById("shotHeaderSub");
+        if (shot === "floating") {
+          sub.textContent = "Floating Widget · Half-Size (30px / 22px) + Auto-Switch Fullscreen";
+          state.flyoutOpen = false;
+          state.mainOpen = false;
+          state.editingProfile = "desktop";
+        } else if (shot === "full") {
+          sub.textContent = "Full Widget · Multi-GPU, Per-Drive & All-Driver Network Panel";
+          state.flyoutOpen = true;
+          state.mainOpen = false;
+          state.editingProfile = "desktop";
+        } else if (shot === "main") {
+          sub.textContent = "Main Program · Dual-Profile Settings (Desktop ↔ Fullscreen Auto-Switch)";
+          state.flyoutOpen = false;
+          state.mainOpen = true;
+          state.editingProfile = "fullscreen";
+        }
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

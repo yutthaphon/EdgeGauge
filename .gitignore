@@ -1,0 +1,19 @@
+# Rust & Tauri build outputs
+/target/
+/dist/
+**/*.rs.bk
+*.pdb
+
+# Frontend dependencies (note: ui/dist/ is tracked so cargo build works right after clone)
+/node_modules/
+/ui/node_modules/
+
+# IDE, OS & temporary files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
+*.bak
+*.log
+*.sha256
