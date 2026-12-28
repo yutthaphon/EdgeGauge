@@ -6,7 +6,7 @@
     <title>EdgeGauge — Zero-Admin Floating Multi-Widget Monitor &amp; Auto Fullscreen HUD for Windows 10/11</title>
     <meta
       name="description"
-      content="Open-source (MIT) Zero-Admin floating multi-widget system monitor and auto-switching fullscreen game HUD for Windows 10/11. 32 hardware widgets, Dual-Rail 4-edge magnetic snapping, signed PawnIO IntelMSR/RAPL, and zero-injection ETW DxgKrnl FPS/1% Low in a 2.34 MB installer."
+      content="Open-source (MIT) Zero-Admin floating multi-widget system monitor and auto-switching fullscreen game HUD for Windows 10/11. 32 hardware widgets, Dual-Rail 4-edge magnetic snapping, signed PawnIO IntelMSR/RAPL, zero-injection ETW DxgKrnl FPS/1% Low, and 1-click SHA-256 GitHub auto-updater in a 2.40 MB installer."
     />
     <meta property="og:title" content="EdgeGauge — Zero-Admin Floating Multi-Widget Monitor & Auto Fullscreen HUD" />
     <meta
@@ -32,7 +32,7 @@
         <a class="brand" href="#top">
           <img src="favicon.svg" alt="" />
           <span>EdgeGauge</span>
-          <span class="ver-badge">v0.4.5</span>
+          <span class="ver-badge">v0.5.0</span>
         </a>
 
         <nav class="nav-links" aria-label="Primary">
@@ -57,11 +57,11 @@
           </a>
           <a
             class="btn btn-primary btn-sm"
-            href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe"
-            data-en="⬇ v0.4.5"
-            data-th="⬇ v0.4.5"
+            href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.5.0/EdgeGauge_0.5.0_x64-setup.exe"
+            data-en="⬇ v0.5.0"
+            data-th="⬇ v0.5.0"
           >
-            ⬇ v0.4.5
+            ⬇ v0.5.0
           </a>
         </div>
       </div>
@@ -94,11 +94,11 @@
             <div class="hero-ctas">
               <a
                 class="btn btn-primary"
-                href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe"
-                data-en="⬇ Setup v0.4.5 (2.34 MB)"
-                data-th="⬇ ติดตั้ง v0.4.5 (2.34 MB)"
+                href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.5.0/EdgeGauge_0.5.0_x64-setup.exe"
+                data-en="⬇ Setup v0.5.0 (2.40 MB)"
+                data-th="⬇ ติดตั้ง v0.5.0 (2.40 MB)"
               >
-                ⬇ Setup v0.4.5 (2.34 MB)
+                ⬇ Setup v0.5.0 (2.40 MB)
               </a>
               <a
                 class="btn btn-cyan"
@@ -182,7 +182,7 @@
       <section class="metrics-strip" aria-label="Measured Engineering Specifications">
         <div class="container metrics-grid">
           <div class="metric-cell">
-            <span class="metric-val">2.34 MB</span>
+            <span class="metric-val">2.40 MB</span>
             <span class="metric-label" data-en="Per-user NSIS setup installer (UI + Helper)" data-th="ขนาดตัวติดตั้ง NSIS Per-User (UI + Helper)">Per-user NSIS setup installer (UI + Helper)</span>
           </div>
           <div class="metric-cell">
@@ -198,7 +198,7 @@
             <span class="metric-label" data-en="Independent hardware &amp; utility widgets" data-th="วิดเจ็ตฮาร์ดแวร์และยูทิลิตีแยกอิสระ">Independent hardware &amp; utility widgets</span>
           </div>
           <div class="metric-cell">
-            <span class="metric-val">18 / 18</span>
+            <span class="metric-val">23 / 23</span>
             <span class="metric-label" data-en="Rust workspace tests passing (0 Clippy warnings)" data-th="Unit Tests ผ่านครบ (0 Clippy warnings)">Rust workspace tests passing (0 Clippy warnings)</span>
           </div>
         </div>
@@ -375,7 +375,7 @@
               <svg viewBox="0 0 640 310" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="EdgeGauge Split-Privilege Architecture">
                 <rect x="20" y="14" width="600" height="58" rx="10" class="arch-box-ui"/>
                 <text x="320" y="38" text-anchor="middle" class="arch-t-main">Tauri v2 + WebView2 Windows (Strict CSP)</text>
-                <text x="320" y="57" text-anchor="middle" class="arch-t-mono">rail (A) · rail_b (B) · flyout · settings (5 tabs)</text>
+                <text x="320" y="57" text-anchor="middle" class="arch-t-mono">rail (A) · rail_b (B) · flyout · settings (6 tabs)</text>
 
                 <line x1="320" y1="72" x2="320" y2="98" class="arch-line-em"/>
 
@@ -559,7 +559,7 @@
         <div class="container">
           <div class="section-head">
             <div>
-              <div class="section-kicker" data-en="Release v0.4.5" data-th="ดาวน์โหลด v0.4.5">Release v0.4.5</div>
+              <div class="section-kicker" data-en="Release v0.5.0" data-th="ดาวน์โหลด v0.5.0">Release v0.5.0</div>
               <h2 class="section-title" data-en="Install in seconds or build from source" data-th="ติดตั้งในไม่กี่วินาทีหรือ Build เองจากซอร์สโค้ด">Install in seconds or build from source</h2>
             </div>
             <p
@@ -575,35 +575,35 @@
             <div class="download-card featured">
               <div class="tags">
                 <span class="tag tag-cyan">Windows 10 / 11 x64</span>
-                <span class="tag tag-emerald">2.34 MB</span>
-                <span class="tag tag-amber">Per-User · No UAC</span>
+                <span class="tag tag-emerald">2.40 MB</span>
+                <span class="tag tag-amber">SHA-256 Auto-Update</span>
               </div>
               <h3 data-en="Per-User NSIS Setup Installer" data-th="ตัวติดตั้ง Windows NSIS (Per-User)">Per-User NSIS Setup Installer</h3>
               <p
-                data-en="Includes edgegauge.exe, optional edgegauge-sensor-svc.exe, Start Menu / Desktop shortcuts, optional Startup entry, and safe synchronous Scheduled Task removal on uninstall."
-                data-th="รวม edgegauge.exe, ตัวช่วย edgegauge-sensor-svc.exe, ช็อตคัต Start Menu / Desktop, ตัวเลือกเปิดพร้อม Windows และลบ Scheduled Task แบบรอจบจริงตอนถอนการติดตั้ง"
+                data-en="Includes edgegauge.exe, optional edgegauge-sensor-svc.exe, built-in About &amp; 1-click SHA-256 silent /S GitHub auto-updater, Start Menu / Desktop shortcuts, and safe synchronous Scheduled Task removal on uninstall."
+                data-th="รวม edgegauge.exe, ตัวช่วย edgegauge-sensor-svc.exe, หน้า About &amp; อัปเดตเงียบ /S ตรวจ SHA-256 จาก GitHub, ช็อตคัต Start Menu / Desktop และลบ Scheduled Task แบบรอจบจริงตอนถอนการติดตั้ง"
               >
-                Includes edgegauge.exe, optional edgegauge-sensor-svc.exe, Start Menu / Desktop shortcuts, optional Startup entry, and safe synchronous Scheduled Task removal on uninstall.
+                Includes edgegauge.exe, optional edgegauge-sensor-svc.exe, built-in About &amp; 1-click SHA-256 silent /S GitHub auto-updater, Start Menu / Desktop shortcuts, and safe synchronous Scheduled Task removal on uninstall.
               </p>
               <div class="hero-ctas">
                 <a
                   class="btn btn-primary"
-                  href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe"
+                  href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.5.0/EdgeGauge_0.5.0_x64-setup.exe"
                 >
-                  ⬇ EdgeGauge_0.4.5_x64-setup.exe
+                  ⬇ EdgeGauge_0.5.0_x64-setup.exe
                 </a>
                 <a
                   class="btn"
-                  href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe.sha256"
+                  href="https://github.com/yutthaphon/EdgeGauge/releases/download/v0.5.0/EdgeGauge_0.5.0_x64-setup.exe.sha256"
                 >
                   SHA-256
                 </a>
               </div>
-              <div class="sha-box">SHA-256: 403cc019dbaa1e684e01c071096b1cfaf064fd850f8f4543b35cd1214ba438c9</div>
+              <div class="sha-box">SHA-256: 2eb94aee965904b529dd16699e20d6710757ae9380d65ab45bc8e0cf14408f47</div>
               <div class="code-block">
                 <button type="button" class="btn btn-sm copy-btn" data-copy-target="cmd-install" data-en="Copy" data-th="คัดลอก">Copy</button>
                 <pre id="cmd-install"># Silent per-user install / upgrade (no UAC)
-.\EdgeGauge_0.4.5_x64-setup.exe /S
+.\EdgeGauge_0.5.0_x64-setup.exe /S
 
 # Optional Tier 2 sensor helper CLI
 "$env:LOCALAPPDATA\Programs\EdgeGauge\edgegauge-sensor-svc.exe" --once
@@ -615,7 +615,7 @@
             <div class="download-card">
               <div class="tags">
                 <span class="tag tag-cyan">Rust + Bun + NSIS</span>
-                <span class="tag tag-emerald">18 / 18 Tests</span>
+                <span class="tag tag-emerald">23 / 23 Tests</span>
               </div>
               <h3 data-en="Build from Source (MIT)" data-th="คอมไพล์จากซอร์สโค้ด (MIT)">Build from Source (MIT)</h3>
               <p
@@ -670,7 +670,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-installer.ps1<
         </div>
 
         <div class="footer-colophon">
-          <span>EdgeGauge v0.4.5 · MIT License · Yutthaphon Inchaiya</span>
+          <span>EdgeGauge v0.5.0 · MIT License · Yutthaphon Inchaiya</span>
           <span data-en="Built with Rust · Tauri v2 · windows-rs · sysinfo · nvml-wrapper · PawnIO (LGPL-2.1 module)" data-th="พัฒนาด้วย Rust · Tauri v2 · windows-rs · sysinfo · nvml-wrapper · PawnIO (โมดูล LGPL-2.1)">Built with Rust · Tauri v2 · windows-rs · sysinfo · nvml-wrapper · PawnIO (LGPL-2.1 module)</span>
         </div>
       </div>

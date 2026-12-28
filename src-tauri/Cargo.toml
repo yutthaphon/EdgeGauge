@@ -1,6 +1,6 @@
 [package]
 name = "edgegauge"
-version = "0.4.5"
+version = "0.5.0"
 edition = "2021"
 authors = ["Yutthaphon Inchaiya <yutthaphon30667@gmail.com>"]
 license = "MIT"
@@ -25,6 +25,7 @@ parking_lot = "0.12"
 raw-window-handle = "0.6"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.11"
 sysinfo = "0.33"
 tauri = { version = "2", features = ["tray-icon"] }
 windows = { version = "0.58", features = [
@@ -38,6 +39,7 @@ windows = { version = "0.58", features = [
   "Win32_NetworkManagement_IpHelper",
   "Win32_NetworkManagement_Ndis",
   "Win32_NetworkManagement_WiFi",
+  "Win32_Networking_WinHttp",
   "Win32_Security",
   "Win32_Storage_FileSystem",
   "Win32_System_Com",

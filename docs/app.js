@@ -55,14 +55,14 @@
       img: "mockups/03-main-program.png",
       captionEn: "Control Center — Dual-Profile Layout & Split-Privilege Config",
       captionTh: "หน้า Control Center — ตั้งค่า 2 โปรไฟล์และ Split-Privilege",
-      dimEn: "5 Tabs · Zero-Flicker Updates",
-      dimTh: "5 แท็บ · อัปเดตไร้การกระพริบ",
-      titleEn: "Independent Desktop & Fullscreen Profiles",
-      titleTh: "แยกตั้งค่า Desktop และ Fullscreen อิสระ 100%",
+      dimEn: "6 Tabs · Zero-Flicker Updates",
+      dimTh: "6 แท็บ · อัปเดตไร้การกระพริบ",
+      titleEn: "Independent Profiles, About & Auto-Updates",
+      titleTh: "แยกตั้งค่าโปรไฟล์, หน้า About & Auto-Update",
       descEn:
-        "Configure every detail across five tabs (Overview, Profiles & Layout, Alerts & Rules, Sensors & Service, Startup & Tray) with live scaled orb previews and instant 1-click controls.",
+        "Configure every detail across six tabs (Overview, Profiles & Layout, Alerts & Rules, Sensors & Service, Startup & Tray, About & Updates) with live scaled orb previews and 1-click SHA-256 GitHub updates.",
       descTh:
-        "ปรับแต่งได้ครบทุกจุดผ่าน 5 แท็บ (Overview, Profiles & Layout, Alerts & Rules, Sensors & Service, Startup & Tray) พร้อมตัวอย่าง Preview สดและปุ่มกดติดทันทีในคลิกเดียว",
+        "ปรับแต่งได้ครบทุกจุดผ่าน 6 แท็บ (รวมหน้า About & Updates) พร้อมตัวอย่าง Preview สดและอัปเดตอัตโนมัติจาก GitHub ในคลิกเดียว",
       bulletsEn: [
         "Separate style, size, opacity, dock edge, Peek Half-Hide, Auto-Ghost, and widget lists per profile.",
         "Interactive Per-App Rules Builder for Hide All, Force Fullscreen, or Force Desktop overrides.",

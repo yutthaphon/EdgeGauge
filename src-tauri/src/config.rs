@@ -111,6 +111,10 @@ impl Default for AlertThresholds {
     }
 }
 
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppConfig {
     pub auto_switch_fullscreen: bool,
@@ -122,6 +126,10 @@ pub struct AppConfig {
     pub desktop: ProfileConfig,
     pub fullscreen: ProfileConfig,
     pub autostart: bool,
+    #[serde(default = "default_true")]
+    pub auto_check_updates: bool,
+    #[serde(default)]
+    pub skipped_update_version: Option<String>,
 }
 
 impl AppConfig {
@@ -213,6 +221,8 @@ impl AppConfig {
                 monitor_index_b: 0,
             },
             autostart: false,
+            auto_check_updates: true,
+            skipped_update_version: None,
         }
     }
 
@@ -270,6 +280,11 @@ impl AppConfig {
             }
         }
         self.app_rules = normalized_rules;
+        self.skipped_update_version = self
+            .skipped_update_version
+            .as_deref()
+            .map(|s| s.trim().trim_start_matches(['v', 'V']).trim().to_string())
+            .filter(|s| !s.is_empty());
     }
 }
 

@@ -8,11 +8,11 @@
   <a href="README.md">🇬🇧 English (README)</a> &nbsp;·&nbsp;
   <strong>🇹🇭 ภาษาไทย</strong> &nbsp;·&nbsp;
   <a href="https://yutthaphon.github.io/EdgeGauge/?lang=th">🌐 เว็บไซต์โครงการ (GitHub Pages)</a> &nbsp;·&nbsp;
-  <a href="https://github.com/yutthaphon/EdgeGauge/releases/latest">⬇ ดาวน์โหลด v0.4.5</a>
+  <a href="https://github.com/yutthaphon/EdgeGauge/releases/latest">⬇ ดาวน์โหลด v0.5.0</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/yutthaphon/EdgeGauge/releases/latest"><img src="https://img.shields.io/badge/release-v0.4.5-22c55e?style=flat-square" alt="Release v0.4.5" /></a>
+  <a href="https://github.com/yutthaphon/EdgeGauge/releases/latest"><img src="https://img.shields.io/badge/release-v0.5.0-22c55e?style=flat-square" alt="Release v0.5.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-38bdf8?style=flat-square" alt="Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/stack-Rust%20%2B%20Tauri%20v2%20%2B%20TypeScript-6366f1?style=flat-square" alt="Rust + Tauri v2 + TypeScript" />
@@ -23,11 +23,11 @@
 
 **EdgeGauge** คือโปรแกรมมอนิเตอร์ระบบแบบ **Floating Multi-Widget และ Game HUD สลับโหมดเต็มจออัตโนมัติ** โอเพนซอร์ส (`MIT`) สำหรับ Windows 10/11 ที่พัฒนาด้วย **Rust + Tauri v2** โดยได้แรงบันดาลใจจาก Gaming Overlay บน Android ให้คุณปักหมุดวิดเจ็ตจิ๋วขนาด `30 px` (**Micro Orb**), แคปซูล `22 px` (**Game Chip**) หรือวงแหวนคลื่นน้ำ (**Liquid Mini**) เกาะขอบจอได้ทั้ง 4 ด้านแยก **2 รางอิสระ (`Rail A` + `Rail B`)** คลิกเพื่อกางแผงข้อมูลเต็มที่ Sync ตรงกัน และสลับรูปแบบอัตโนมัติทันทีเมื่อเปิดเกมหรือโปรแกรมเต็มจอ
 
-แตกต่างจากโปรแกรม OSD ทั่วไปหรือเครื่องมือที่ใช้ไดรเวอร์ `WinRing0.sys` ที่มีช่องโหว่ EdgeGauge มาในตัวติดตั้ง Per-User ไฟล์เดียวขนาดเพียง **`2.34 MB`** ใช้ **สถาปัตยกรรมแยกสิทธิ์ (Split-Privilege)**: หน้าจอหลักรันแบบ **Zero-Admin** (`~21.8 MB` RAM หลังทดสอบรันต่อเนื่อง 6.84 ชั่วโมง) และมีตัวช่วย **Tier 2** แบบขอ UAC ครั้งเดียว (`edgegauge-sensor-svc.exe`, `~6.1 MB` RAM) ที่อ่าน **อุณหภูมิ/กำลังไฟ CPU Intel ผ่าน PawnIO แบบมีลายเซ็นดิจิทัล**, **NVMe SMART**, และ **FPS / 1% Low ผ่าน ETW `DxgKrnl` แบบไม่ฉีด DLL** ส่งกลับผ่าน Named Pipe แบบ Read-Only
+แตกต่างจากโปรแกรม OSD ทั่วไปหรือเครื่องมือที่ใช้ไดรเวอร์ `WinRing0.sys` ที่มีช่องโหว่ EdgeGauge มาในตัวติดตั้ง Per-User ไฟล์เดียวขนาดเพียง **`2.40 MB`** ใช้ **สถาปัตยกรรมแยกสิทธิ์ (Split-Privilege)**: หน้าจอหลักรันแบบ **Zero-Admin** (`~21.8 MB` RAM หลังทดสอบรันต่อเนื่อง 6.84 ชั่วโมง) และมีตัวช่วย **Tier 2** แบบขอ UAC ครั้งเดียว (`edgegauge-sensor-svc.exe`, `~6.1 MB` RAM) ที่อ่าน **อุณหภูมิ/กำลังไฟ CPU Intel ผ่าน PawnIO แบบมีลายเซ็นดิจิทัล**, **NVMe SMART**, และ **FPS / 1% Low ผ่าน ETW `DxgKrnl` แบบไม่ฉีด DLL** ส่งกลับผ่าน Named Pipe แบบ Read-Only พร้อมหน้า **About & Updates** และระบบ **Auto-Update จาก GitHub Releases** แบบตรวจ `SHA-256` และอัปเดตเงียบ `/S` ในคลิกเดียว
 
 ---
 
-## ภาพตัวอย่างหน้าจอ (`v0.4.5`)
+## ภาพตัวอย่างหน้าจอ (`v0.5.0`)
 
 <table>
   <tr>
@@ -91,6 +91,7 @@
 - **ผลทดสอบรันจริงต่อเนื่อง 6.84 ชั่วโมง (~24,600 รอบ):** `edgegauge.exe` ใช้ RAM เพียง **`21.8 MB`** และ `edgegauge-sensor-svc.exe` ใช้ **`6.1 MB`** (`92` handles, `2` threads) ไม่มี Memory หรือ Handle Leak
 - **จับคู่การ์ดจอ NVIDIA หลายใบแบบแม่นยำ:** ลบเงื่อนไขชื่อรุ่นตายตัว ใช้การ normalize ชื่อรุ่น + token overlap + ordinal fallback
 - **บันทึก Config ปลอดภัยต่อหลายเธรดบน Windows:** ล็อกคิวด้วย `SAVE_LOCK` พร้อม retry และ copy fallback กันไฟล์ชนกัน
+- **หน้า About & ระบบ Auto-Update จาก GitHub:** เช็กเวอร์ชันใหม่อัตโนมัติผ่าน **WinHTTP** (ไม่ต้องเพิ่ม TLS crate หนักๆ), แจ้งเตือนบน Titlebar/Sidebar/System Tray, แสดง Release Notes, ข้ามเวอร์ชันได้ และติดตั้งทับเงียบ `/S` พร้อมตรวจสอบ **SHA-256** และเปิดโปรแกรมกลับอัตโนมัติในคลิกเดียว พร้อมหน้าดู `MIT License` และ `THIRD_PARTY_NOTICES.md`
 
 ---
 
@@ -115,7 +116,7 @@
 
 ```mermaid
 flowchart TD
-    UI["หน้าจอ Overlay &amp; Control Center (Tauri v2 + WebView2 · Strict CSP)<br/>rail (A) · rail_b (B) · flyout (แผงเต็ม) · settings (5 แท็บ)"]
+    UI["หน้าจอ Overlay &amp; Control Center (Tauri v2 + WebView2 · Strict CSP)<br/>rail (A) · rail_b (B) · flyout (แผงเต็ม) · settings (6 แท็บ)"]
     Main["edgegauge.exe (Zero-Admin · ~21.8 MB WS)<br/>ลาก Win32 SWP_NOACTIVATE · RegisterHotKey · Fullscreen Debounce · Mutex Config"]
     T1["Tier 1 Zero-Admin Collectors<br/>sysinfo · nvml-wrapper (Multi-GPU) · DXGI/PDH · GetIfTable2 · WLAN · ICMP · Core Audio · Power"]
     Pipe["Read-Only Named Pipe<br/>\\\\.\\pipe\\edgegauge_telemetry<br/>SDDL: BA/SY Full, IU Read-Only"]
@@ -133,20 +134,20 @@ flowchart TD
 
 ## ดาวน์โหลดและติดตั้ง
 
-### แนะนำ: ตัวติดตั้ง Per-User สำหรับ Windows (`v0.4.5`)
-ดาวน์โหลดได้จาก [**GitHub Releases (v0.4.5)**](https://github.com/yutthaphon/EdgeGauge/releases/latest) *(ไม่ต้องใช้สิทธิ์ Administrator — ติดตั้งลง `%LOCALAPPDATA%\Programs\EdgeGauge\`)*:
+### แนะนำ: ตัวติดตั้ง Per-User สำหรับ Windows (`v0.5.0`)
+ดาวน์โหลดได้จาก [**GitHub Releases (v0.5.0)**](https://github.com/yutthaphon/EdgeGauge/releases/latest) *(ไม่ต้องใช้สิทธิ์ Administrator — ติดตั้งลง `%LOCALAPPDATA%\Programs\EdgeGauge\`)*:
 
 | ไฟล์ | ขนาด | รายละเอียด |
 |---|---:|---|
-| [**`EdgeGauge_0.4.5_x64-setup.exe`**](https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe) | `2.34 MB` | ตัวติดตั้งและถอนการติดตั้ง NSIS (รวม `edgegauge.exe` + `edgegauge-sensor-svc.exe`, ช็อตคัต Start Menu / Desktop, ตัวเลือกเปิดพร้อม Windows และลบ Scheduled Task แบบรอจบด้วย `ExecShellWait`) |
-| [`EdgeGauge_0.4.5_x64-setup.exe.sha256`](https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe.sha256) | — | ค่า SHA-256 (`403cc019dbaa1e684e01c071096b1cfaf064fd850f8f4543b35cd1214ba438c9`) |
+| [**`EdgeGauge_0.5.0_x64-setup.exe`**](https://github.com/yutthaphon/EdgeGauge/releases/download/v0.5.0/EdgeGauge_0.5.0_x64-setup.exe) | `2.40 MB` | ตัวติดตั้งและถอนการติดตั้ง NSIS (รวม `edgegauge.exe` + `edgegauge-sensor-svc.exe`, หน้า About & อัปเดตเงียบ `/S` ตรวจ SHA-256, ช็อตคัต Start Menu / Desktop, ตัวเลือกเปิดพร้อม Windows และลบ Scheduled Task แบบรอจบด้วย `ExecShellWait`) |
+| [`EdgeGauge_0.5.0_x64-setup.exe.sha256`](https://github.com/yutthaphon/EdgeGauge/releases/download/v0.5.0/EdgeGauge_0.5.0_x64-setup.exe.sha256) | — | ค่า SHA-256 (`2eb94aee965904b529dd16699e20d6710757ae9380d65ab45bc8e0cf14408f47`) |
 
 > **เซนเซอร์ CPU Intel ขั้นสูง (ไม่บังคับ):** ติดตั้งไดรเวอร์ [PawnIO](https://github.com/namazso/PawnIO) แยกต่างหากหากต้องการอ่านอุณหภูมิ Package และค่าพลังงาน RAPL ผ่าน MSR โดยตรง ส่วนเซนเซอร์ Tier 1 ทั้งหมดใช้งานได้ทันทีโดยไม่ต้องลง PawnIO หรือสิทธิ์ Admin
 
 #### การติดตั้งแบบ Silent และคำสั่ง CLI ของ Helper
 ```powershell
 # ติดตั้งหรืออัปเกรดแบบเงียบ (ไม่เด้ง UAC)
-.\EdgeGauge_0.4.5_x64-setup.exe /S
+.\EdgeGauge_0.5.0_x64-setup.exe /S
 
 # คำสั่งควบคุมตัวช่วยเซนเซอร์ Tier 2
 "$env:LOCALAPPDATA\Programs\EdgeGauge\edgegauge-sensor-svc.exe" --once            # อ่านค่า JSON 1 รอบ
@@ -174,7 +175,7 @@ cd EdgeGauge
 # 2. Build ส่วน UI (จำเป็นสำหรับ custom-protocol check ใน build.rs)
 bun run build
 
-# 3. รัน Unit Tests (18/18 ผ่าน) และตรวจสอบด้วย Clippy (0 warnings)
+# 3. รัน Unit Tests (23/23 ผ่าน) และตรวจสอบด้วย Clippy (0 warnings)
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 

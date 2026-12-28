@@ -71,6 +71,49 @@ interface AppConfig {
   desktop: ProfileConfig;
   fullscreen: ProfileConfig;
   autostart: boolean;
+  auto_check_updates?: boolean;
+  skipped_update_version?: string | null;
+}
+
+interface AppAboutInfo {
+  product_name: string;
+  version: string;
+  author: string;
+  copyright: string;
+  license: string;
+  license_text: string;
+  third_party_notices: string;
+  repository_url: string;
+  website_url: string;
+  releases_url: string;
+  author_url: string;
+  tauri_version: string;
+  arch: string;
+}
+
+interface UpdateCheckResult {
+  current_version: string;
+  latest_version: string | null;
+  release_name: string | null;
+  update_available: boolean;
+  release_url: string;
+  download_url: string | null;
+  sha256_url: string | null;
+  asset_name: string | null;
+  asset_size_bytes: number | null;
+  release_notes: string | null;
+  published_at: string | null;
+  checked_at_unix: number;
+  error: string | null;
+}
+
+interface UpdateInstallProgress {
+  stage: string;
+  percent: number;
+  downloaded_bytes: number;
+  total_bytes: number;
+  sha256_verified: boolean;
+  message: string;
 }
 
 interface ProcessMem {
@@ -246,7 +289,15 @@ let runningApps: string[] = [];
 
 // UI state & structural cache keys (zero-flicker in-place patching)
 let editingProfile: ProfileKey = "desktop";
-let activeNav: "profiles" | "overview" | "alerts" | "sensors" | "startup" = "profiles";
+let activeNav: "profiles" | "overview" | "alerts" | "sensors" | "startup" | "about" = "profiles";
+let aboutInfo: AppAboutInfo | null = null;
+let updateStatus: UpdateCheckResult | null = null;
+let isCheckingUpdate = false;
+let isInstallingUpdate = false;
+let installProgress: UpdateInstallProgress | null = null;
+let aboutCopiedKey: "version" | "license" | null = null;
+let aboutDocTab: "license" | "notices" = "license";
+let aboutCopyTimer: number | null = null;
 let statusMessage = "";
 let pendingTier2Action: "start" | "install" | null = null;
 let flyDrawerOpen = false;
@@ -403,7 +454,214 @@ function patchRailValues(fallback: WidgetCatalogItem[], prof: ProfileConfig, isH
       if (dot && dot.style.background !== color) dot.style.background = color;
       setText(btn.querySelector(".m-chip-tag"), w.tag);
       setText(btn.querySelector(".m-chip-val"), w.chip_val);
-    } else {
+    } else if (activeNav === "about") {
+    singleCol = true;
+    const info: AppAboutInfo = aboutInfo || {
+      product_name: "EdgeGauge",
+      version: "0.5.0",
+      author: "Yutthaphon Inchaiya",
+      copyright: "Copyright (c) 2026 Yutthaphon Inchaiya",
+      license: "MIT License",
+      license_text: "MIT License — see LICENSE in repository.",
+      third_party_notices: "See THIRD_PARTY_NOTICES.md in repository.",
+      repository_url: "https://github.com/yutthaphon/EdgeGauge",
+      website_url: "https://yutthaphon.github.io/EdgeGauge/",
+      releases_url: "https://github.com/yutthaphon/EdgeGauge/releases",
+      author_url: "https://github.com/yutthaphon",
+      tauri_version: "2",
+      arch: "x86_64",
+    };
+    const autoOn = config.auto_check_updates !== false;
+    const isSkipped = Boolean(
+      updateStatus?.update_available &&
+      updateStatus?.latest_version &&
+      config.skipped_update_version === updateStatus.latest_version
+    );
+    const checkedLabel = updateStatus?.checked_at_unix
+      ? new Date(updateStatus.checked_at_unix * 1000).toLocaleString()
+      : null;
+    const sizeLabel = updateStatus?.asset_size_bytes
+      ? ` (${(updateStatus.asset_size_bytes / (1024 * 1024)).toFixed(2)} MB)`
+      : "";
+
+    let statusBadgeHtml = `<span class="about-pill">v${esc(info.version)} — Click Check Now to query GitHub</span>`;
+    if (isCheckingUpdate) {
+      statusBadgeHtml = `<span class="about-pill cyan">Checking GitHub Releases…</span>`;
+    } else if (updateStatus?.error) {
+      statusBadgeHtml = `<span class="about-pill amber">${esc(updateStatus.error)}</span>`;
+    } else if (updateStatus?.update_available && updateStatus.latest_version) {
+      statusBadgeHtml = `<span class="about-pill emerald">Update Available · v${esc(updateStatus.latest_version)}${isSkipped ? " (Skipped)" : ""}</span>`;
+    } else if (updateStatus) {
+      statusBadgeHtml = `<span class="about-pill emerald">Up to date · v${esc(info.version)}</span>`;
+    }
+
+    const updateDetailsHtml = updateStatus?.update_available
+      ? `
+        <div class="about-update-details">
+          <div class="inline-hdr-row" style="flex-wrap:wrap;">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;">${esc(updateStatus.release_name || `EdgeGauge v${updateStatus.latest_version}`)}</div>
+              ${updateStatus.published_at ? `<div style="font-size:10px;font-family:var(--font-mono);color:var(--text-muted);">Published: ${esc(updateStatus.published_at.slice(0, 10))}</div>` : ""}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;">
+              ${updateStatus.download_url ? `<button type="button" class="primary-btn" id="btnInstallUpdate" ${isInstallingUpdate ? "disabled" : ""}>${isInstallingUpdate ? "Installing Update…" : "Install &amp; Restart (SHA-256 /S)"}</button>` : ""}
+              ${updateStatus.download_url ? `<button type="button" class="secondary-btn" id="btnDownloadUpdate">Download Setup${esc(sizeLabel)}</button>` : ""}
+              <button type="button" class="secondary-btn" id="btnOpenRelease">Release Page &#8599;</button>
+              ${updateStatus.latest_version ? `<button type="button" class="secondary-btn" id="btnSkipUpdate">${isSkipped ? `Unskip v${esc(updateStatus.latest_version)}` : `Skip v${esc(updateStatus.latest_version)}`}</button>` : ""}
+            </div>
+          </div>
+          <div class="about-prog-box" id="aboutInstallBox" style="display:${installProgress ? "" : "none"};">
+            <div class="inline-hdr-row">
+              <span id="aboutProgMsg" style="font-size:11px;color:#bbf7d0;font-weight:600;">${esc(installProgress?.message || "")}</span>
+              <span id="aboutProgPct" style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary);">${installProgress ? `${Math.round(installProgress.percent)}%` : ""}</span>
+            </div>
+            <div class="about-prog-track"><div class="about-prog-fill" id="aboutProgFill" style="width:${installProgress ? Math.max(2, Math.min(100, installProgress.percent)) : 2}%;"></div></div>
+          </div>
+          ${updateStatus.release_notes ? `<pre class="about-pre" style="max-height:165px;">${esc(updateStatus.release_notes.trim())}</pre>` : ""}
+        </div>`
+      : "";
+
+    const credits = [
+      { name: "Tauri v2", license: "MIT / Apache-2.0", role: "Multi-window WebView2 shell, tray icon & standalone bundle" },
+      { name: "windows-rs", license: "MIT / Apache-2.0", role: "Win32, DXGI, PDH, WinHTTP, ICMP, Core Audio, ETW & Named Pipes" },
+      { name: "PawnIO IntelMSR.bin", license: "LGPL-2.1-or-later", role: "Replaceable signed Intel MSR temperature & RAPL wattage module" },
+      { name: "nvml-wrapper & sysinfo", license: "MIT / Apache-2.0", role: "Multi-NVIDIA NVML telemetry, CPU, memory & process inspection" },
+      { name: "parking_lot & serde", license: "MIT / Apache-2.0", role: "Thread-safe state locking, atomic config & IPC serialization" },
+      { name: "sha2", license: "MIT / Apache-2.0", role: "SHA-256 verification for GitHub Release Setup installers" },
+    ];
+    const creditsHtml = credits
+      .map(
+        (c) => `<div class="about-credit-row">
+          <div style="min-width:0;">
+            <div style="font-size:11.5px;font-weight:600;color:var(--text-primary);">${esc(c.name)}</div>
+            <div style="font-size:9.8px;color:var(--text-secondary);">${esc(c.role)}</div>
+          </div>
+          <span class="about-pill" style="flex-shrink:0;">${esc(c.license)}</span>
+        </div>`
+      )
+      .join("");
+
+    const docContent = aboutDocTab === "license" ? info.license_text : info.third_party_notices;
+
+    contentHtml = `
+      <div class="panel-card">
+        <div class="about-hero">
+          <div style="display:flex;align-items:flex-start;gap:14px;min-width:0;">
+            <div class="about-emblem" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="20" stroke="rgba(255,255,255,0.14)" stroke-width="5.5"/>
+                <circle cx="32" cy="32" r="20" stroke="url(#egAboutArc)" stroke-width="5.5" stroke-dasharray="94 126" stroke-linecap="round" transform="rotate(-90 32 32)"/>
+                <circle cx="32" cy="32" r="6" fill="#22d7a5"/>
+                <defs><linearGradient id="egAboutArc" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop stop-color="#22c55e"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <h2 style="margin:0;font-size:17px;font-weight:800;">${esc(info.product_name)}</h2>
+                <span class="about-pill emerald">v${esc(info.version)}</span>
+                <span class="about-pill cyan">${esc(info.license)}</span>
+                <span class="about-pill">${esc(info.arch.toUpperCase())}</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:5px;line-height:1.45;">
+                Zero-Admin floating multi-widget system monitor &amp; auto-switching fullscreen game HUD for Windows 10/11 — Dual-Rail Micro Orbs, signed PawnIO IntelMSR/RAPL, and zero-injection ETW DxgKrnl FPS.
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;flex-shrink:0;">
+            <button type="button" class="primary-btn" id="btnAboutGithub">GitHub Repo &#8599;</button>
+            <button type="button" class="secondary-btn" id="btnAboutWebsite">Website &#8599;</button>
+            <button type="button" class="secondary-btn" id="btnAboutReleases">Releases &#8599;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="inline-hdr-row" style="flex-wrap:wrap;margin-bottom:10px;">
+          <h2 class="panel-heading" style="margin:0;">Software Updates (GitHub Releases)</h2>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:10.5px;color:var(--text-secondary);cursor:pointer;">
+              <span>Auto-check on startup</span>
+              <button type="button" class="switch${autoOn ? " on" : ""}" id="swAutoUpdate" role="switch" aria-label="Auto-check updates on startup" aria-checked="${autoOn}"></button>
+            </label>
+            <button type="button" class="primary-btn" id="btnCheckUpdate" ${isCheckingUpdate ? "disabled" : ""}>
+              <svg class="${isCheckingUpdate ? "spin" : ""}" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span>${isCheckingUpdate ? "Checking…" : "Check Now"}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="about-kv-list">
+          <div class="about-kv-row">
+            <span class="about-kv-k">Version Status</span>
+            <span class="about-kv-v">${statusBadgeHtml}</span>
+          </div>
+          ${updateStatus ? `
+          <div class="about-kv-row">
+            <span class="about-kv-k">Installed → Latest</span>
+            <span class="about-kv-v" style="font-family:var(--font-mono);font-size:11px;">
+              v${esc(updateStatus.current_version)} → ${updateStatus.latest_version ? `<strong style="color:${updateStatus.update_available ? "#86efac" : "var(--text-primary)"};">v${esc(updateStatus.latest_version)}</strong>` : "—"}
+              ${checkedLabel ? `<span style="color:var(--text-muted);font-size:9.5px;margin-left:6px;">(${esc(checkedLabel)})</span>` : ""}
+            </span>
+          </div>` : ""}
+        </div>
+        ${updateDetailsHtml}
+        <div class="status-msg" id="settingsStatusMsg" style="display:none;"></div>
+      </div>
+
+      <div class="about-grid-2">
+        <div class="panel-card">
+          <h2 class="panel-heading">Application &amp; Author</h2>
+          <div class="about-kv-list">
+            <div class="about-kv-row">
+              <span class="about-kv-k">Version</span>
+              <span class="about-kv-v" style="font-family:var(--font-mono);">
+                v${esc(info.version)}
+                <button type="button" class="mini-link-btn" id="btnCopyVersion">${aboutCopiedKey === "version" ? "Copied ✓" : "Copy"}</button>
+              </span>
+            </div>
+            <div class="about-kv-row">
+              <span class="about-kv-k">Author</span>
+              <span class="about-kv-v">
+                ${esc(info.author)}
+                <button type="button" class="mini-link-btn" id="btnAboutAuthor">@yutthaphon &#8599;</button>
+              </span>
+            </div>
+            <div class="about-kv-row">
+              <span class="about-kv-k">License</span>
+              <span class="about-kv-v"><span class="about-pill emerald">${esc(info.license)}</span></span>
+            </div>
+            <div class="about-kv-row">
+              <span class="about-kv-k">Copyright</span>
+              <span class="about-kv-v" style="font-family:var(--font-mono);font-size:10px;">${esc(info.copyright)}</span>
+            </div>
+            <div class="about-kv-row">
+              <span class="about-kv-k">Runtime Stack</span>
+              <span class="about-kv-v" style="font-family:var(--font-mono);font-size:10px;">Rust · Tauri v${esc(info.tauri_version)} · WebView2 · WinHTTP</span>
+            </div>
+          </div>
+          <div style="font-size:10px;color:var(--text-secondary);margin-top:10px;line-height:1.45;">
+            Released as open-source software under the MIT License. Optional PawnIO IntelMSR module remains replaceable under LGPL-2.1-or-later.
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2 class="panel-heading">Open-Source Credits</h2>
+          <div class="about-kv-list">${creditsHtml}</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="inline-hdr-row" style="flex-wrap:wrap;margin-bottom:9px;">
+          <div class="seg-pills" style="margin:0;">
+            <button type="button" class="seg-pill${aboutDocTab === "license" ? " active" : ""}" id="btnTabLicense" style="padding:4px 10px;">MIT License</button>
+            <button type="button" class="seg-pill${aboutDocTab === "notices" ? " active" : ""}" id="btnTabNotices" style="padding:4px 10px;">Third-Party Notices</button>
+          </div>
+          <button type="button" class="mini-link-btn" id="btnCopyLicense">${aboutCopiedKey === "license" ? "Copied ✓" : "Copy Text"}</button>
+        </div>
+        <pre class="about-pre">${esc(docContent.trim())}</pre>
+      </div>
+    `;
+  } else {
       const waveLvl = btn.querySelector(".wave-lvl") as HTMLElement | null;
       if (waveLvl) waveLvl.style.top = `${100 - Math.max(5, Math.min(98, w.pct))}%`;
       const waveFill = btn.querySelector(".wave-fill") as HTMLElement | null;
@@ -1035,6 +1293,7 @@ function mountSettingsShell(): void {
     <div class="win-titlebar" data-tauri-drag-region>
       <div class="win-title-left"><span class="proto-dot"></span><span>EdgeGauge</span><span class="sub">Control Center</span></div>
       <div class="win-title-right">
+        <button type="button" class="top-update-pill" id="topUpdateBtn" style="display:none;" aria-label="Open available update"></button>
         <span class="self-usage-pill" id="selfUsagePill">Zero-Admin UI</span>
         <div class="win-controls">
           <button type="button" class="win-ctrl-btn" id="winMin" aria-label="Minimize"><svg width="11" height="11" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.5"><line x1="2" y1="6" x2="10" y2="6"/></svg></button>
@@ -1049,7 +1308,8 @@ function mountSettingsShell(): void {
         <button type="button" class="nav-item" data-nav="alerts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Alerts &amp; Rules</button>
         <button type="button" class="nav-item" data-nav="sensors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>Sensors &amp; Service</button>
         <button type="button" class="nav-item" data-nav="startup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v10M18.36 6.64a9 9 0 1 1-12.73 0"/></svg>Startup &amp; Tray</button>
-        <div class="sidebar-footer">v0.4.5 · Windows 10/11 · Tauri v2</div>
+        <button type="button" class="nav-item" data-nav="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><span>About &amp; Updates</span><span class="nav-upd-dot" id="navUpdateDot" style="display:none;"></span></button>
+        <div class="sidebar-footer">v0.5.0 · Windows 10/11 · Tauri v2</div>
       </nav>
       <div class="win-content" id="winContent"></div>
     </div>
@@ -1057,6 +1317,11 @@ function mountSettingsShell(): void {
 
   document.getElementById("winMin")?.addEventListener("click", () => tauri?.window.getCurrentWindow().minimize());
   document.getElementById("winClose")?.addEventListener("click", () => tauri?.window.getCurrentWindow().hide());
+  document.getElementById("topUpdateBtn")?.addEventListener("click", () => {
+    activeNav = "about";
+    statusMessage = "";
+    renderSettings();
+  });
   appRoot.querySelectorAll("button[data-nav]").forEach((b) => {
     b.addEventListener("click", () => {
       activeNav = (b as HTMLElement).dataset.nav as typeof activeNav;
@@ -1078,6 +1343,22 @@ function patchSettingsValues(): void {
   if (!config || !telemetry || !runtime) return;
 
   setText(document.getElementById("selfUsagePill"), `Zero-Admin UI · ${telemetry.self_cpu_pct.toFixed(1)}% CPU · ${Math.round(telemetry.self_ram_mb)} MB RAM`);
+  const hasVisibleUpdate = Boolean(
+    updateStatus?.update_available &&
+    updateStatus?.latest_version &&
+    config.skipped_update_version !== updateStatus.latest_version
+  );
+  const topUpdBtn = document.getElementById("topUpdateBtn") as HTMLButtonElement | null;
+  if (topUpdBtn) {
+    topUpdBtn.style.display = hasVisibleUpdate ? "" : "none";
+    if (hasVisibleUpdate && updateStatus?.latest_version) {
+      setText(topUpdBtn, `⬆ Update v${updateStatus.latest_version}`);
+    }
+  }
+  const navUpdDot = document.getElementById("navUpdateDot") as HTMLElement | null;
+  if (navUpdDot) {
+    navUpdDot.style.display = hasVisibleUpdate ? "" : "none";
+  }
   appRoot.querySelectorAll("button[data-nav]").forEach((b) => {
     b.classList.toggle("active", (b as HTMLElement).dataset.nav === activeNav);
   });
@@ -1257,6 +1538,24 @@ function patchSettingsValues(): void {
       sw.classList.toggle("on", config.autostart);
       sw.setAttribute("aria-checked", String(config.autostart));
     }
+  } else if (activeNav === "about") {
+    const swUpd = document.getElementById("swAutoUpdate");
+    const autoOn = config.auto_check_updates !== false;
+    if (swUpd) {
+      swUpd.classList.toggle("on", autoOn);
+      swUpd.setAttribute("aria-checked", String(autoOn));
+    }
+    if (installProgress) {
+      const box = document.getElementById("aboutInstallBox") as HTMLElement | null;
+      if (box) box.style.display = "";
+      setText(document.getElementById("aboutProgMsg"), installProgress.message);
+      const mbPart = installProgress.total_bytes > 0
+        ? ` · ${(installProgress.downloaded_bytes / (1024 * 1024)).toFixed(2)} / ${(installProgress.total_bytes / (1024 * 1024)).toFixed(2)} MB`
+        : "";
+      setText(document.getElementById("aboutProgPct"), `${Math.round(installProgress.percent)}%${mbPart}`);
+      const fill = document.getElementById("aboutProgFill") as HTMLElement | null;
+      if (fill) fill.style.width = `${Math.max(2, Math.min(100, installProgress.percent))}%`;
+    }
   }
 
   const msgEl = document.getElementById("settingsStatusMsg") as HTMLElement | null;
@@ -1289,6 +1588,22 @@ function renderSettings(): void {
     activeNav === "alerts" ? (config.app_rules || []).map((r) => `${r.exe}:${r.behavior}`).join(",") : "",
     activeNav === "alerts" ? runningApps.join(",") : "",
     activeNav === "profiles" ? monitors.length : 0,
+    activeNav === "about"
+      ? [
+          aboutInfo?.version || "",
+          aboutDocTab,
+          aboutCopiedKey || "",
+          isCheckingUpdate ? "chk" : "idle",
+          isInstallingUpdate ? "inst" : "noid",
+          config.auto_check_updates !== false ? "a1" : "a0",
+          config.skipped_update_version || "",
+          updateStatus?.latest_version || "",
+          updateStatus?.update_available ? "u1" : "u0",
+          updateStatus?.error || "",
+          updateStatus?.checked_at_unix || 0,
+          installProgress ? "p1" : "p0",
+        ].join(":")
+      : "",
     telemetry.gpus.map((g) => g.id).join(","),
     telemetry.catalog.map((w) => w.id).join(","),
   ].join("|");
@@ -1603,6 +1918,213 @@ function renderSettings(): void {
         <div class="status-msg" id="settingsStatusMsg" style="display:none;"></div>
       </div>
     `;
+  } else if (activeNav === "about") {
+    singleCol = true;
+    const info: AppAboutInfo = aboutInfo || {
+      product_name: "EdgeGauge",
+      version: "0.5.0",
+      author: "Yutthaphon Inchaiya",
+      copyright: "Copyright (c) 2026 Yutthaphon Inchaiya",
+      license: "MIT License",
+      license_text: "MIT License — see LICENSE in repository.",
+      third_party_notices: "See THIRD_PARTY_NOTICES.md in repository.",
+      repository_url: "https://github.com/yutthaphon/EdgeGauge",
+      website_url: "https://yutthaphon.github.io/EdgeGauge/",
+      releases_url: "https://github.com/yutthaphon/EdgeGauge/releases",
+      author_url: "https://github.com/yutthaphon",
+      tauri_version: "2",
+      arch: "x86_64",
+    };
+    const autoOn = config.auto_check_updates !== false;
+    const isSkipped = Boolean(
+      updateStatus?.update_available &&
+      updateStatus?.latest_version &&
+      config.skipped_update_version === updateStatus.latest_version
+    );
+    const checkedLabel = updateStatus?.checked_at_unix
+      ? new Date(updateStatus.checked_at_unix * 1000).toLocaleString()
+      : null;
+    const sizeLabel = updateStatus?.asset_size_bytes
+      ? ` (${(updateStatus.asset_size_bytes / (1024 * 1024)).toFixed(2)} MB)`
+      : "";
+
+    let statusBadgeHtml = `<span class="about-pill">v${esc(info.version)} — Click Check Now to query GitHub</span>`;
+    if (isCheckingUpdate) {
+      statusBadgeHtml = `<span class="about-pill cyan">Checking GitHub Releases…</span>`;
+    } else if (updateStatus?.error) {
+      statusBadgeHtml = `<span class="about-pill amber">${esc(updateStatus.error)}</span>`;
+    } else if (updateStatus?.update_available && updateStatus.latest_version) {
+      statusBadgeHtml = `<span class="about-pill emerald">Update Available · v${esc(updateStatus.latest_version)}${isSkipped ? " (Skipped)" : ""}</span>`;
+    } else if (updateStatus) {
+      statusBadgeHtml = `<span class="about-pill emerald">Up to date · v${esc(info.version)}</span>`;
+    }
+
+    const updateDetailsHtml = updateStatus?.update_available
+      ? `
+        <div class="about-update-details">
+          <div class="inline-hdr-row" style="flex-wrap:wrap;">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;">${esc(updateStatus.release_name || `EdgeGauge v${updateStatus.latest_version}`)}</div>
+              ${updateStatus.published_at ? `<div style="font-size:10px;font-family:var(--font-mono);color:var(--text-muted);">Published: ${esc(updateStatus.published_at.slice(0, 10))}</div>` : ""}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;">
+              ${updateStatus.download_url ? `<button type="button" class="primary-btn" id="btnInstallUpdate" ${isInstallingUpdate ? "disabled" : ""}>${isInstallingUpdate ? "Installing Update…" : "Install &amp; Restart (SHA-256 /S)"}</button>` : ""}
+              ${updateStatus.download_url ? `<button type="button" class="secondary-btn" id="btnDownloadUpdate">Download Setup${esc(sizeLabel)}</button>` : ""}
+              <button type="button" class="secondary-btn" id="btnOpenRelease">Release Page &#8599;</button>
+              ${updateStatus.latest_version ? `<button type="button" class="secondary-btn" id="btnSkipUpdate">${isSkipped ? `Unskip v${esc(updateStatus.latest_version)}` : `Skip v${esc(updateStatus.latest_version)}`}</button>` : ""}
+            </div>
+          </div>
+          <div class="about-prog-box" id="aboutInstallBox" style="display:${installProgress ? "" : "none"};">
+            <div class="inline-hdr-row">
+              <span id="aboutProgMsg" style="font-size:11px;color:#bbf7d0;font-weight:600;">${esc(installProgress?.message || "")}</span>
+              <span id="aboutProgPct" style="font-family:var(--font-mono);font-size:10px;color:var(--text-secondary);">${installProgress ? `${Math.round(installProgress.percent)}%` : ""}</span>
+            </div>
+            <div class="about-prog-track"><div class="about-prog-fill" id="aboutProgFill" style="width:${installProgress ? Math.max(2, Math.min(100, installProgress.percent)) : 2}%;"></div></div>
+          </div>
+          ${updateStatus.release_notes ? `<pre class="about-pre" style="max-height:165px;">${esc(updateStatus.release_notes.trim())}</pre>` : ""}
+        </div>`
+      : "";
+
+    const credits = [
+      { name: "Tauri v2", license: "MIT / Apache-2.0", role: "Multi-window WebView2 shell, tray icon & standalone bundle" },
+      { name: "windows-rs", license: "MIT / Apache-2.0", role: "Win32, DXGI, PDH, WinHTTP, ICMP, Core Audio, ETW & Named Pipes" },
+      { name: "PawnIO IntelMSR.bin", license: "LGPL-2.1-or-later", role: "Replaceable signed Intel MSR temperature & RAPL wattage module" },
+      { name: "nvml-wrapper & sysinfo", license: "MIT / Apache-2.0", role: "Multi-NVIDIA NVML telemetry, CPU, memory & process inspection" },
+      { name: "parking_lot & serde", license: "MIT / Apache-2.0", role: "Thread-safe state locking, atomic config & IPC serialization" },
+      { name: "sha2", license: "MIT / Apache-2.0", role: "SHA-256 verification for GitHub Release Setup installers" },
+    ];
+    const creditsHtml = credits
+      .map(
+        (c) => `<div class="about-credit-row">
+          <div style="min-width:0;">
+            <div style="font-size:11.5px;font-weight:600;color:var(--text-primary);">${esc(c.name)}</div>
+            <div style="font-size:9.8px;color:var(--text-secondary);">${esc(c.role)}</div>
+          </div>
+          <span class="about-pill" style="flex-shrink:0;">${esc(c.license)}</span>
+        </div>`
+      )
+      .join("");
+
+    const docContent = aboutDocTab === "license" ? info.license_text : info.third_party_notices;
+
+    contentHtml = `
+      <div class="panel-card">
+        <div class="about-hero">
+          <div style="display:flex;align-items:flex-start;gap:14px;min-width:0;">
+            <div class="about-emblem" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+                <circle cx="32" cy="32" r="20" stroke="rgba(255,255,255,0.14)" stroke-width="5.5"/>
+                <circle cx="32" cy="32" r="20" stroke="url(#egAboutArc)" stroke-width="5.5" stroke-dasharray="94 126" stroke-linecap="round" transform="rotate(-90 32 32)"/>
+                <circle cx="32" cy="32" r="6" fill="#22d7a5"/>
+                <defs><linearGradient id="egAboutArc" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse"><stop stop-color="#22c55e"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                <h2 style="margin:0;font-size:17px;font-weight:800;">${esc(info.product_name)}</h2>
+                <span class="about-pill emerald">v${esc(info.version)}</span>
+                <span class="about-pill cyan">${esc(info.license)}</span>
+                <span class="about-pill">${esc(info.arch.toUpperCase())}</span>
+              </div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:5px;line-height:1.45;">
+                Zero-Admin floating multi-widget system monitor &amp; auto-switching fullscreen game HUD for Windows 10/11 — Dual-Rail Micro Orbs, signed PawnIO IntelMSR/RAPL, and zero-injection ETW DxgKrnl FPS.
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;flex-shrink:0;">
+            <button type="button" class="primary-btn" id="btnAboutGithub">GitHub Repo &#8599;</button>
+            <button type="button" class="secondary-btn" id="btnAboutWebsite">Website &#8599;</button>
+            <button type="button" class="secondary-btn" id="btnAboutReleases">Releases &#8599;</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="inline-hdr-row" style="flex-wrap:wrap;margin-bottom:10px;">
+          <h2 class="panel-heading" style="margin:0;">Software Updates (GitHub Releases)</h2>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:10.5px;color:var(--text-secondary);cursor:pointer;">
+              <span>Auto-check on startup</span>
+              <button type="button" class="switch${autoOn ? " on" : ""}" id="swAutoUpdate" role="switch" aria-label="Auto-check updates on startup" aria-checked="${autoOn}"></button>
+            </label>
+            <button type="button" class="primary-btn" id="btnCheckUpdate" ${isCheckingUpdate ? "disabled" : ""}>
+              <svg class="${isCheckingUpdate ? "spin" : ""}" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              <span>${isCheckingUpdate ? "Checking…" : "Check Now"}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="about-kv-list">
+          <div class="about-kv-row">
+            <span class="about-kv-k">Version Status</span>
+            <span class="about-kv-v">${statusBadgeHtml}</span>
+          </div>
+          ${updateStatus ? `
+          <div class="about-kv-row">
+            <span class="about-kv-k">Installed → Latest</span>
+            <span class="about-kv-v" style="font-family:var(--font-mono);font-size:11px;">
+              v${esc(updateStatus.current_version)} → ${updateStatus.latest_version ? `<strong style="color:${updateStatus.update_available ? "#86efac" : "var(--text-primary)"};">v${esc(updateStatus.latest_version)}</strong>` : "—"}
+              ${checkedLabel ? `<span style="color:var(--text-muted);font-size:9.5px;margin-left:6px;">(${esc(checkedLabel)})</span>` : ""}
+            </span>
+          </div>` : ""}
+        </div>
+        ${updateDetailsHtml}
+        <div class="status-msg" id="settingsStatusMsg" style="display:none;"></div>
+      </div>
+
+      <div class="about-grid-2">
+        <div class="panel-card">
+          <h2 class="panel-heading">Application &amp; Author</h2>
+          <div class="about-kv-list">
+            <div class="about-kv-row">
+              <span class="about-kv-k">Version</span>
+              <span class="about-kv-v" style="font-family:var(--font-mono);">
+                v${esc(info.version)}
+                <button type="button" class="mini-link-btn" id="btnCopyVersion">${aboutCopiedKey === "version" ? "Copied ✓" : "Copy"}</button>
+              </span>
+            </div>
+            <div class="about-kv-row">
+              <span class="about-kv-k">Author</span>
+              <span class="about-kv-v">
+                ${esc(info.author)}
+                <button type="button" class="mini-link-btn" id="btnAboutAuthor">@yutthaphon &#8599;</button>
+              </span>
+            </div>
+            <div class="about-kv-row">
+              <span class="about-kv-k">License</span>
+              <span class="about-kv-v"><span class="about-pill emerald">${esc(info.license)}</span></span>
+            </div>
+            <div class="about-kv-row">
+              <span class="about-kv-k">Copyright</span>
+              <span class="about-kv-v" style="font-family:var(--font-mono);font-size:10px;">${esc(info.copyright)}</span>
+            </div>
+            <div class="about-kv-row">
+              <span class="about-kv-k">Runtime Stack</span>
+              <span class="about-kv-v" style="font-family:var(--font-mono);font-size:10px;">Rust · Tauri v${esc(info.tauri_version)} · WebView2 · WinHTTP</span>
+            </div>
+          </div>
+          <div style="font-size:10px;color:var(--text-secondary);margin-top:10px;line-height:1.45;">
+            Released as open-source software under the MIT License. Optional PawnIO IntelMSR module remains replaceable under LGPL-2.1-or-later.
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2 class="panel-heading">Open-Source Credits</h2>
+          <div class="about-kv-list">${creditsHtml}</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="inline-hdr-row" style="flex-wrap:wrap;margin-bottom:9px;">
+          <div class="seg-pills" style="margin:0;">
+            <button type="button" class="seg-pill${aboutDocTab === "license" ? " active" : ""}" id="btnTabLicense" style="padding:4px 10px;">MIT License</button>
+            <button type="button" class="seg-pill${aboutDocTab === "notices" ? " active" : ""}" id="btnTabNotices" style="padding:4px 10px;">Third-Party Notices</button>
+          </div>
+          <button type="button" class="mini-link-btn" id="btnCopyLicense">${aboutCopiedKey === "license" ? "Copied ✓" : "Copy Text"}</button>
+        </div>
+        <pre class="about-pre">${esc(docContent.trim())}</pre>
+      </div>
+    `;
   } else {
     singleCol = true;
     contentHtml = `
@@ -1903,6 +2425,131 @@ function renderSettings(): void {
     document.getElementById("btnQuitAll")?.addEventListener("click", () => {
       invoke("quit_app").catch(() => {});
     });
+  } else if (activeNav === "about") {
+    const openUrl = (url: string) => {
+      invoke("open_external_url", { url }).catch((err) => {
+        statusMessage = `Link error: ${String(err)}`;
+        patchSettingsValues();
+      });
+    };
+    const copyAbout = (key: "version" | "license", text: string) => {
+      navigator.clipboard
+        ?.writeText(text)
+        .then(() => {
+          aboutCopiedKey = key;
+          if (aboutCopyTimer !== null) window.clearTimeout(aboutCopyTimer);
+          aboutCopyTimer = window.setTimeout(() => {
+            aboutCopyTimer = null;
+            aboutCopiedKey = null;
+            renderSettings();
+          }, 1600);
+          renderSettings();
+        })
+        .catch(() => {});
+    };
+
+    const repoUrl = aboutInfo?.repository_url || "https://github.com/yutthaphon/EdgeGauge";
+    const siteUrl = aboutInfo?.website_url || "https://yutthaphon.github.io/EdgeGauge/";
+    const relUrl = aboutInfo?.releases_url || "https://github.com/yutthaphon/EdgeGauge/releases";
+    const authorUrl = aboutInfo?.author_url || "https://github.com/yutthaphon";
+
+    document.getElementById("btnAboutGithub")?.addEventListener("click", () => openUrl(repoUrl));
+    document.getElementById("btnAboutWebsite")?.addEventListener("click", () => openUrl(siteUrl));
+    document.getElementById("btnAboutReleases")?.addEventListener("click", () => openUrl(relUrl));
+    document.getElementById("btnAboutAuthor")?.addEventListener("click", () => openUrl(authorUrl));
+
+    document.getElementById("swAutoUpdate")?.addEventListener("click", async () => {
+      const next = config!.auto_check_updates === false;
+      try {
+        config = await invoke<AppConfig>("set_update_preferences", { autoCheck: next });
+        statusMessage = next ? "Enabled automatic update checks on startup." : "Disabled automatic update checks on startup.";
+      } catch (err) {
+        statusMessage = `Update preference error: ${String(err)}`;
+      }
+      renderSettings();
+    });
+
+    document.getElementById("btnCheckUpdate")?.addEventListener("click", async () => {
+      isCheckingUpdate = true;
+      statusMessage = "";
+      renderSettings();
+      try {
+        updateStatus = await invoke<UpdateCheckResult>("check_for_updates");
+      } catch (err) {
+        statusMessage = `Update check error: ${String(err)}`;
+      } finally {
+        isCheckingUpdate = false;
+      }
+      renderSettings();
+    });
+
+    document.getElementById("btnInstallUpdate")?.addEventListener("click", async () => {
+      if (!updateStatus?.download_url || isInstallingUpdate) return;
+      isInstallingUpdate = true;
+      statusMessage = "";
+      installProgress = {
+        stage: "starting",
+        percent: 2,
+        downloaded_bytes: 0,
+        total_bytes: 0,
+        sha256_verified: false,
+        message: "Preparing secure download…",
+      };
+      renderSettings();
+      try {
+        await invoke("install_update", {
+          downloadUrl: updateStatus.download_url,
+          sha256Url: updateStatus.sha256_url,
+          assetName: updateStatus.asset_name,
+        });
+      } catch (err) {
+        isInstallingUpdate = false;
+        installProgress = null;
+        statusMessage = `Update install failed: ${String(err)}`;
+        renderSettings();
+      }
+    });
+
+    document.getElementById("btnDownloadUpdate")?.addEventListener("click", () => {
+      if (updateStatus?.download_url) openUrl(updateStatus.download_url);
+    });
+    document.getElementById("btnOpenRelease")?.addEventListener("click", () => {
+      openUrl(updateStatus?.release_url || relUrl);
+    });
+    document.getElementById("btnSkipUpdate")?.addEventListener("click", async () => {
+      if (!updateStatus?.latest_version) return;
+      const curSkip = config?.skipped_update_version === updateStatus.latest_version;
+      try {
+        config = await invoke<AppConfig>("set_update_preferences", {
+          skippedVersion: curSkip ? "" : updateStatus.latest_version,
+        });
+        statusMessage = curSkip
+          ? `Unskipped v${updateStatus.latest_version}.`
+          : `Skipped update banner for v${updateStatus.latest_version}.`;
+      } catch (err) {
+        statusMessage = `Skip error: ${String(err)}`;
+      }
+      renderSettings();
+    });
+
+    document.getElementById("btnTabLicense")?.addEventListener("click", () => {
+      aboutDocTab = "license";
+      renderSettings();
+    });
+    document.getElementById("btnTabNotices")?.addEventListener("click", () => {
+      aboutDocTab = "notices";
+      renderSettings();
+    });
+    document.getElementById("btnCopyVersion")?.addEventListener("click", () => {
+      const v = aboutInfo?.version || "0.5.0";
+      const t = aboutInfo?.tauri_version || "2";
+      const a = aboutInfo?.arch || "x86_64";
+      copyAbout("version", `EdgeGauge v${v} (Tauri v${t}, Windows ${a})`);
+    });
+    document.getElementById("btnCopyLicense")?.addEventListener("click", () => {
+      const text = aboutDocTab === "license" ? (aboutInfo?.license_text || "") : (aboutInfo?.third_party_notices || "");
+      copyAbout("license", text);
+    });
   }
 
   patchSettingsValues();
@@ -1929,8 +2576,30 @@ async function boot(): Promise<void> {
     runtime = snap.runtime;
     if (windowRole === "settings") {
       monitors = await invoke<MonitorInfoDto[]>("list_monitors").catch(() => []);
+      aboutInfo = await invoke<AppAboutInfo>("get_app_about_info").catch(() => null);
+      updateStatus = await invoke<UpdateCheckResult | null>("get_update_status").catch(() => null);
     }
     render();
+
+    if (windowRole === "settings") {
+      await tauri!.event.listen<UpdateCheckResult>("edgegauge://update-status", (e) => {
+        updateStatus = e.payload;
+        isCheckingUpdate = false;
+        renderSettings();
+      });
+      await tauri!.event.listen<UpdateInstallProgress>("edgegauge://update-install-progress", (e) => {
+        installProgress = e.payload;
+        renderSettings();
+      });
+      await tauri!.event.listen<{ tab: string; check_updates?: boolean }>("edgegauge://navigate", (e) => {
+        if (e.payload.tab === "about") {
+          activeNav = "about";
+          if (e.payload.check_updates) isCheckingUpdate = true;
+          statusMessage = "";
+          renderSettings();
+        }
+      });
+    }
 
     await tauri!.event.listen<{ telemetry: TelemetrySnapshot; runtime: RuntimeState }>("edgegauge://tick", (e) => {
       telemetry = e.payload.telemetry;

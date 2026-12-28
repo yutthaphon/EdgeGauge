@@ -8,11 +8,11 @@
   <strong>🇬🇧 English</strong> &nbsp;·&nbsp;
   <a href="README.th.md">🇹🇭 ภาษาไทย (Thai README)</a> &nbsp;·&nbsp;
   <a href="https://yutthaphon.github.io/EdgeGauge/">🌐 Official Website (GitHub Pages)</a> &nbsp;·&nbsp;
-  <a href="https://github.com/yutthaphon/EdgeGauge/releases/latest">⬇ Download v0.4.5</a>
+  <a href="https://github.com/yutthaphon/EdgeGauge/releases/latest">⬇ Download v0.5.0</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/yutthaphon/EdgeGauge/releases/latest"><img src="https://img.shields.io/badge/release-v0.4.5-22c55e?style=flat-square" alt="Release v0.4.5" /></a>
+  <a href="https://github.com/yutthaphon/EdgeGauge/releases/latest"><img src="https://img.shields.io/badge/release-v0.5.0-22c55e?style=flat-square" alt="Release v0.5.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-38bdf8?style=flat-square" alt="Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/stack-Rust%20%2B%20Tauri%20v2%20%2B%20TypeScript-6366f1?style=flat-square" alt="Rust + Tauri v2 + TypeScript" />
@@ -23,11 +23,11 @@
 
 **EdgeGauge** is an open-source (`MIT`) **Zero-Admin floating multi-widget system monitor & auto-switching fullscreen game HUD** for Windows 10/11 engineered in **Rust + Tauri v2**. Inspired by Android gaming overlays, it docks ultra-compact `30 px` **Micro Orbs**, `22 px` **Game Chips**, or animated **Liquid Mini** gauges along any screen edge across **Dual Rails (`Rail A` + `Rail B`)**, expands into a synchronized full telemetry flyout on click, and automatically switches profiles when games or fullscreen apps take focus.
 
-Unlike bloated OSD suites or overlays relying on vulnerable `WinRing0.sys` kernel drivers, EdgeGauge ships as a single **`2.34 MB` per-user Windows installer** with a **Split-Privilege architecture**: the main UI runs strictly **Zero-Admin** (`~21.8 MB` RAM after 6.84h continuous runtime), while an optional one-time UAC helper (`edgegauge-sensor-svc.exe`, `~6.1 MB` RAM) adds **signed PawnIO IntelMSR / RAPL CPU telemetry**, **NVMe SMART**, and **anti-cheat-safe zero-injection ETW `DxgKrnl` FPS / 1% Low** over a read-only SDDL Named Pipe.
+Unlike bloated OSD suites or overlays relying on vulnerable `WinRing0.sys` kernel drivers, EdgeGauge ships as a single **`2.40 MB` per-user Windows installer** with a **Split-Privilege architecture**: the main UI runs strictly **Zero-Admin** (`~21.8 MB` RAM after 6.84h continuous runtime), while an optional one-time UAC helper (`edgegauge-sensor-svc.exe`, `~6.1 MB` RAM) adds **signed PawnIO IntelMSR / RAPL CPU telemetry**, **NVMe SMART**, and **anti-cheat-safe zero-injection ETW `DxgKrnl` FPS / 1% Low** over a read-only SDDL Named Pipe. Now includes a built-in **About & Updates** view with **1-click SHA-256 verified silent `/S` GitHub auto-updates**.
 
 ---
 
-## Screenshots (`v0.4.5`)
+## Screenshots (`v0.5.0`)
 
 <table>
   <tr>
@@ -91,6 +91,7 @@ Every metric can be individually toggled, reordered, or split between `Rail A` a
 - **6.84-hour soak test (`~24,600` ticks):** `edgegauge.exe` settled at **`21.8 MB` WS** (`0.09%` avg CPU across 24 threads) and `edgegauge-sensor-svc.exe` at **`6.1 MB` WS** (`92` handles, `2` threads, hidden window) with zero memory or handle leaks.
 - **Normalized Multi-NVIDIA GPU Matcher:** Accurately pairs multiple or identical NVIDIA cards between DXGI and NVML using normalized name matching, token overlap, and ordinal tracking (no hardcoded GPU model names).
 - **Thread-Safe Atomic Config Saves:** Mutex-serialized writes (`SAVE_LOCK`) with retry and copy fallback prevent Windows `ERROR_SHARING_VIOLATION` collisions during rapid slider updates.
+- **Built-In About & GitHub Auto-Updater:** Checks `yutthaphon/EdgeGauge` releases automatically on startup via native **WinHTTP** (zero TLS bloat), displays release notes + version skip + topbar/sidebar update badge, and performs **1-click SHA-256 verified silent `/S` upgrade & auto-relaunch**. Includes full `MIT License` and `THIRD_PARTY_NOTICES.md` viewer.
 
 ---
 
@@ -117,7 +118,7 @@ Every metric can be individually toggled, reordered, or split between `Rail A` a
 
 ```mermaid
 flowchart TD
-    UI["EdgeGauge Control Center &amp; Overlays (Tauri v2 + WebView2 · Strict CSP)<br/>rail (A) · rail_b (B) · flyout (Full Panel) · settings (5 Tabs)"]
+    UI["EdgeGauge Control Center &amp; Overlays (Tauri v2 + WebView2 · Strict CSP)<br/>rail (A) · rail_b (B) · flyout (Full Panel) · settings (6 Tabs)"]
     Main["edgegauge.exe (Zero-Admin · ~21.8 MB WS)<br/>Win32 SWP_NOACTIVATE Drag · RegisterHotKey · Fullscreen Debounce · Mutex Config Store"]
     T1["Tier 1 Zero-Admin Collectors<br/>sysinfo · nvml-wrapper (Multi-GPU) · DXGI/PDH · GetIfTable2 · WLAN · ICMP · Core Audio · Power"]
     Pipe["Read-Only Named Pipe<br/>\\\\.\\pipe\\edgegauge_telemetry<br/>SDDL: BA/SY Full, IU Read-Only"]
@@ -135,20 +136,20 @@ flowchart TD
 
 ## Download & Installation
 
-### Recommended: Per-User Windows Setup Installer (`v0.4.5`)
-Download from [**GitHub Releases (v0.4.5)**](https://github.com/yutthaphon/EdgeGauge/releases/latest) *(no administrator rights required — installs to `%LOCALAPPDATA%\Programs\EdgeGauge\`)*:
+### Recommended: Per-User Windows Setup Installer (`v0.5.0`)
+Download from [**GitHub Releases (v0.5.0)**](https://github.com/yutthaphon/EdgeGauge/releases/latest) *(no administrator rights required — installs to `%LOCALAPPDATA%\Programs\EdgeGauge\`)*:
 
 | Artifact | Size | Description |
 |---|---:|---|
-| [**`EdgeGauge_0.4.5_x64-setup.exe`**](https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe) | `2.34 MB` | Per-user NSIS Setup Wizard & Uninstaller (bundles `edgegauge.exe` + optional `edgegauge-sensor-svc.exe`, Start Menu / Desktop shortcuts, optional Startup entry, and safe synchronous `ExecShellWait` Scheduled Task removal on uninstall) |
-| [`EdgeGauge_0.4.5_x64-setup.exe.sha256`](https://github.com/yutthaphon/EdgeGauge/releases/download/v0.4.5/EdgeGauge_0.4.5_x64-setup.exe.sha256) | — | SHA-256 checksum (`403cc019dbaa1e684e01c071096b1cfaf064fd850f8f4543b35cd1214ba438c9`) |
+| [**`EdgeGauge_0.5.0_x64-setup.exe`**](https://github.com/yutthaphon/EdgeGauge/releases/download/v0.5.0/EdgeGauge_0.5.0_x64-setup.exe) | `2.40 MB` | Per-user NSIS Setup Wizard & Uninstaller (bundles `edgegauge.exe` + optional `edgegauge-sensor-svc.exe`, About & 1-click SHA-256 silent `/S` updater, Start Menu / Desktop shortcuts, optional Startup entry, and safe synchronous `ExecShellWait` Scheduled Task removal on uninstall) |
+| [`EdgeGauge_0.5.0_x64-setup.exe.sha256`](https://github.com/yutthaphon/EdgeGauge/releases/download/v0.5.0/EdgeGauge_0.5.0_x64-setup.exe.sha256) | — | SHA-256 checksum (`2eb94aee965904b529dd16699e20d6710757ae9380d65ab45bc8e0cf14408f47`) |
 
 > **Optional Enhanced CPU Sensors:** Install the signed [PawnIO](https://github.com/namazso/PawnIO) driver separately if you want direct Intel MSR CPU package temperature and RAPL package power readings inside `edgegauge-sensor-svc.exe`. All Tier 1 sensors work immediately without PawnIO or Admin rights.
 
 #### Silent Install & Sensor Helper CLI Flags
 ```powershell
 # Silent per-user install / in-place upgrade (no UAC required)
-.\EdgeGauge_0.4.5_x64-setup.exe /S
+.\EdgeGauge_0.5.0_x64-setup.exe /S
 
 # Optional Tier 2 sensor helper commands
 "$env:LOCALAPPDATA\Programs\EdgeGauge\edgegauge-sensor-svc.exe" --once            # Print a single JSON telemetry snapshot
@@ -176,7 +177,7 @@ cd EdgeGauge
 # 2. Build frontend production bundle (required by Tauri custom-protocol build.rs check)
 bun run build
 
-# 3. Run unit tests (18 passed, 0 failed) and Clippy lints (0 warnings)
+# 3. Run unit tests (23 passed, 0 failed) and Clippy lints (0 warnings)
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 

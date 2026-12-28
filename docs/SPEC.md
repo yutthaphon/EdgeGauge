@@ -1,6 +1,6 @@
-# EdgeGauge — System Specification & Architecture (`SPEC v0.4.5`)
+# EdgeGauge — System Specification & Architecture (`SPEC v0.5.0`)
 
-This document describes the implemented architecture, widget catalog, dual-profile fullscreen switcher, split-privilege sensor model, and security/hygiene guarantees for **EdgeGauge v0.4.5** on **Windows 10/11 (x64)**.
+This document describes the implemented architecture, widget catalog, dual-profile fullscreen switcher, split-privilege sensor model, GitHub auto-updater, and security/hygiene guarantees for **EdgeGauge v0.5.0** on **Windows 10/11 (x64)**.
 
 ---
 
@@ -119,7 +119,8 @@ EdgeGauge avoids forcing the entire desktop UI to run as Administrator:
 
 - **Installer:** `installer/edgegauge.nsi` built via NSIS 3.13 (`scripts/build-installer.ps1`) producing a per-user `EdgeGauge_<version>_x64-setup.exe` + `.sha256` sidecar file (`RequestExecutionLevel user`, installs to `%LOCALAPPDATA%\Programs\EdgeGauge\`).
 - **Safe Uninstall:** Uses synchronous `ExecShellWait "runas" "$SYSDIR\schtasks.exe" '/Delete /TN "EdgeGaugeSensorHelper" /F' SW_HIDE` when the user opts to remove the optional Tier 2 Scheduled Task, preventing async delete/lock races.
-- **CI / Release:** `.github/workflows/ci.yml` runs `bun run build`, `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo build --release --workspace`, and NSIS packaging on `windows-latest`, publishing setup installers automatically on `v*` tag pushes.
+- **About & GitHub Auto-Updater (`src-tauri/src/updater.rs`):** Queries `api.github.com/repos/yutthaphon/EdgeGauge/releases/latest` using native WinHTTP (zero TLS bloat), surfaces update notifications in the Control Center titlebar, sidebar dot, and System Tray (`Check for Updates...` / `About EdgeGauge`), validates HTTPS GitHub download URLs + PE `MZ` magic header + SHA-256 sidecar (`sha2`), runs silent `/S` upgrade & auto-relaunch via hidden PowerShell helper, and embeds `LICENSE` (`MIT`) + `THIRD_PARTY_NOTICES.md` (`LGPL-2.1-or-later`).
+- **CI / Release:** `.github/workflows/ci.yml` runs `bun run build`, `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo build --release --workspace`, installs NSIS on `windows-latest`, and publishes setup installers automatically on `v*` tag pushes when the release has no pre-uploaded assets.
 
 ---
 

@@ -3,6 +3,7 @@
 mod config;
 mod fullscreen;
 mod sensors;
+mod updater;
 mod win32_ext;
 
 use config::{AppConfig, DockEdge, ProfileAction, ProfileKey, ProfileOverride};
@@ -1089,12 +1090,15 @@ fn main() {
     }));
 
     let engine_arc: ManagedEngine = Arc::new(Mutex::new(engine));
+    let update_state = Arc::new(updater::UpdateState::default());
     let shared_for_setup = Arc::clone(&shared);
     let engine_for_setup = Arc::clone(&engine_arc);
+    let update_for_setup = Arc::clone(&update_state);
 
     tauri::Builder::default()
         .manage(Arc::clone(&shared))
         .manage(Arc::clone(&engine_arc))
+        .manage(Arc::clone(&update_state))
         .invoke_handler(tauri::generate_handler![
             get_app_snapshot,
             list_monitors,
@@ -1120,6 +1124,12 @@ fn main() {
             stop_tier2_helper,
             install_tier2_task,
             uninstall_tier2_task,
+            updater::get_app_about_info,
+            updater::get_update_status,
+            updater::check_for_updates,
+            updater::set_update_preferences,
+            updater::install_update,
+            updater::open_external_url,
             quit_app,
         ])
         .setup(move |app| {
@@ -1193,6 +1203,9 @@ fn main() {
             let i_desk = MenuItemBuilder::with_id("prof_desk", "Profile: Force Desktop").build(app)?;
             let i_fs = MenuItemBuilder::with_id("prof_fs", "Profile: Force Fullscreen").build(app)?;
             let i_reset = MenuItemBuilder::with_id("reset", "Reset Rail Position").build(app)?;
+            let i_upd =
+                MenuItemBuilder::with_id("check_updates", "Check for Updates...").build(app)?;
+            let i_about = MenuItemBuilder::with_id("about", "About EdgeGauge").build(app)?;
             let sep1 = PredefinedMenuItem::separator(app)?;
             let sep2 = PredefinedMenuItem::separator(app)?;
             let i_quit = MenuItemBuilder::with_id("quit", "Quit EdgeGauge").build(app)?;
@@ -1200,11 +1213,18 @@ fn main() {
             let menu = MenuBuilder::new(app)
                 .items(&[
                     &i_open, &i_fly, &i_ghost, &sep1, &i_auto, &i_desk, &i_fs, &i_reset, &sep2,
-                    &i_quit,
+                    &i_upd, &i_about, &i_quit,
                 ])
                 .build()?;
 
+            updater::spawn_startup_update_check(
+                app.handle().clone(),
+                Arc::clone(&shared_for_setup),
+                Arc::clone(&update_for_setup),
+            );
+
             let tray_state = Arc::clone(&shared_for_setup);
+            let tray_update_state = Arc::clone(&update_for_setup);
             let mut tray_builder = TrayIconBuilder::with_id("edgegauge-tray")
                 .menu(&menu)
                 .tooltip(concat!(
@@ -1292,6 +1312,24 @@ fn main() {
                         save_config_bg(cfg);
                         schedule_window_sync(app, &tray_state, false);
                         emit_config(app, &tray_state);
+                    }
+                    "check_updates" => {
+                        open_settings_async(app.clone());
+                        let _ = app.emit(
+                            "edgegauge://navigate",
+                            serde_json::json!({ "tab": "about", "check_updates": true }),
+                        );
+                        updater::trigger_background_update_check(
+                            app.clone(),
+                            Arc::clone(&tray_update_state),
+                        );
+                    }
+                    "about" => {
+                        open_settings_async(app.clone());
+                        let _ = app.emit(
+                            "edgegauge://navigate",
+                            serde_json::json!({ "tab": "about", "check_updates": false }),
+                        );
                     }
                     "quit" => app.exit(0),
                     _ => {}
