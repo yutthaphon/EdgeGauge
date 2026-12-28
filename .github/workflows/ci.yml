@@ -43,6 +43,13 @@ jobs:
       - name: Build release binaries
         run: cargo build --release --workspace
 
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
+          }
+
       - name: Stage binaries and build NSIS installer
         shell: pwsh
         run: |
